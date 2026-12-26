@@ -514,11 +514,11 @@
     const stateTxt = $(".fbb__state span", box);
     const YELLOW = "#e9d335", BLUE = "#2f5aa8";
     const CASES = {
-      weiss: { beam: "rgba(255,255,255,.95)", liq: BLUE, state: "blau · EV⁺• entstanden", t: "<b>Weißes Licht: Die Lösung wird blau.</b> Weißes Licht enthält auch Blau. Proflavin schluckt diesen Anteil, gibt ein Elektron an Ethylviologen weiter – das blaue EV⁺• entsteht." },
-      blau: { beam: "rgba(77,107,255,.95)", liq: BLUE, state: "blau · EV⁺• entstanden", t: "<b>Blaues Licht: kräftige Blaufärbung.</b> Blaues Licht um 450 nm trifft genau die Absorption von Proflavin – die gelbe Form hat ihr Maximum bei 444 nm." },
-      gruen: { beam: "rgba(47,209,90,.9)", liq: YELLOW, state: "gelb · keine Veränderung", t: "<b>Grünes Licht: nichts passiert.</b> Proflavin schluckt grünes Licht kaum – ohne Anregung kein Elektronentransfer." },
+      weiss: { beam: "rgba(255,255,255,.95)", liq: BLUE, state: "blau · EV⁺• entstanden", t: "<b>Weißes Licht: Die Lösung wird blau.</b> Weißes Licht enthält auch Blau. Proflavin schluckt diesen Anteil, gibt ein Elektron an Ethylviologen weiter. So entsteht das blaue EV⁺•." },
+      blau: { beam: "rgba(77,107,255,.95)", liq: BLUE, state: "blau · EV⁺• entstanden", t: "<b>Blaues Licht: kräftige Blaufärbung.</b> Blaues Licht um 450 nm trifft genau die Absorption von Proflavin. Die gelbe Form hat ihr Maximum bei 444 nm." },
+      gruen: { beam: "rgba(47,209,90,.9)", liq: YELLOW, state: "gelb · keine Veränderung", t: "<b>Grünes Licht: nichts passiert.</b> Proflavin schluckt grünes Licht kaum. Ohne Anregung wird kein Elektron übertragen." },
       rot: { beam: "rgba(255,59,47,.9)", liq: YELLOW, state: "gelb · keine Veränderung", t: "<b>Rotes Licht: nichts passiert.</b> Die Lichtteilchen sind zu energiearm, um Proflavin anzuregen." },
-      hitze: { beam: "transparent", liq: YELLOW, state: "gelb · keine Veränderung", t: "<b>Erhitzen bis zum Sieden: keine Farbänderung.</b> Wärme allein reicht nicht – die Reaktion wird durch Licht ausgelöst, sie ist photochemisch." },
+      hitze: { beam: "transparent", liq: YELLOW, state: "gelb · keine Veränderung", t: "<b>Erhitzen bis zum Sieden: keine Farbänderung.</b> Wärme allein reicht nicht. Die Reaktion wird durch Licht ausgelöst, sie ist photochemisch." },
       luft: { beam: "transparent", liq: YELLOW, state: "gelb · Rückreaktion", t: "<b>Luft: Das Blau verschwindet wieder.</b> Luftsauerstoff kann EV⁺• das Elektron wieder abnehmen. Diese Rückreaktion haben wir 2025 als mögliche Fehlerquelle bedacht." }
     };
     $$("[data-fbb]", box).forEach((b) => b.addEventListener("click", () => {

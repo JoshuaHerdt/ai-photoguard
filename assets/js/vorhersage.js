@@ -175,7 +175,7 @@
     let t = "Punkte: unsere Messwerte (" + PTS.length + " Lichtfarben, Bleichrate k in " + UNIT + (PTS.some((p) => p.datum) ? ", Stand " + PTS.filter((p) => p.datum).pop().datum : "") + "). Linie: Modell, angepasst an die Punkte" + (R2 != null ? ", R² = " + fmt(R2, 3) : "") + ". Blau: Absorption aus Literaturdaten [18].";
     if (MD.lambda5 && isFinite(MD.lambda5.k)) {
       const pk = kAbs(MD.lambda5.nm), dev = (MD.lambda5.k - pk) / pk * 100;
-      t += " Raute: Nachmessung bei " + MD.lambda5.nm + " nm – " + (Math.abs(dev) < 0.5 ? "trifft die Vorhersage" : "weicht " + fmt(Math.abs(dev), 0) + " % " + (dev > 0 ? "nach oben" : "nach unten") + " von der Vorhersage ab") + ".";
+      t += " Raute: Nachmessung bei " + MD.lambda5.nm + " nm: " + (Math.abs(dev) < 0.5 ? "trifft die Vorhersage" : "weicht " + fmt(Math.abs(dev), 0) + " % " + (dev > 0 ? "nach oben" : "nach unten") + " von der Vorhersage ab") + ".";
     }
     cap.textContent = t;
   }

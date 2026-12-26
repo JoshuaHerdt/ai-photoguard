@@ -30,7 +30,7 @@
         img.decoding = "async";
         img.onload = function () {
           bilder[i] = img; geladen[i] = 1; anzahl++; laufend--;
-          if (laden) laden.textContent = anzahl < N ? "Bilder werden geladen … " + Math.round(anzahl / N * 100) + " %" : "Alle 500 Bilder geladen – scrolle los.";
+          if (laden) laden.textContent = anzahl < N ? "Bilder werden geladen … " + Math.round(anzahl / N * 100) + " %" : "Alle 500 Bilder geladen, du kannst losscrollen.";
           if (Math.abs(i - aktuell) < 20 || anzahl < 3) zeichnen(true);
           weiter();
         };

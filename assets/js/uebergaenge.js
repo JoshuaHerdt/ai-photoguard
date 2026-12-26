@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var TON = { dunkel: "d", dark: "d", hell: "h", light: "h", blue: "b" };
-  var TEXT = { dh: "Methylenblau bleicht aus", hd: "Licht aus – gemessen wird im Dunkeln" };
+  var TEXT = { dh: "Methylenblau bleicht aus", hd: "Licht aus, gemessen wird im Dunkeln" };
   var main = document.querySelector("main") || document.body;
   var teile = Array.prototype.filter.call(main.children, function (el) { return el.hasAttribute("data-ton") || el.hasAttribute("data-theme"); });
   for (var i = 1; i < teile.length; i++) {

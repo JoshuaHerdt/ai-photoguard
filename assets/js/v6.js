@@ -119,19 +119,19 @@
     var GELB = "#e9d335", BLAU = "#2f5aa8";
     var FAELLE = {
       weiss: { strahl: "rgba(255,255,255,.95)", fl: BLAU, z: "blau · EV⁺• entstanden", foto: "weiss",
-        t: "<b>Weißes Licht: Die Lösung wird blau.</b> Weißes Licht enthält auch Blau. Proflavin schluckt diesen Anteil und gibt ein Elektron an Ethylviologen weiter – das blaue EV⁺• entsteht." },
+        t: "<b>Weißes Licht: Die Lösung wird blau.</b> Weißes Licht enthält auch Blau. Proflavin schluckt diesen Anteil und gibt ein Elektron an Ethylviologen weiter. So entsteht das blaue EV⁺•." },
       blau: { strahl: "rgba(77,107,255,.95)", fl: BLAU, z: "blau · EV⁺• entstanden", foto: "blau",
-        t: "<b>Blaues Licht: kräftige Blaufärbung.</b> Blaues Licht um 450 nm trifft genau die Absorption von Proflavin – die gelbe Form hat ihr Maximum bei 444 nm." },
+        t: "<b>Blaues Licht: kräftige Blaufärbung.</b> Blaues Licht um 450 nm trifft genau die Absorption von Proflavin. Die gelbe Form hat ihr Maximum bei 444 nm." },
       gruen: { strahl: "rgba(47,209,90,.9)", fl: GELB, z: "gelb · keine Veränderung", foto: "gruen",
-        t: "<b>Grünes Licht: nichts passiert.</b> Proflavin schluckt grünes Licht kaum – ohne Anregung kein Elektronentransfer." },
+        t: "<b>Grünes Licht: nichts passiert.</b> Proflavin schluckt grünes Licht kaum. Ohne Anregung wird kein Elektron übertragen." },
       rot: { strahl: "rgba(255,59,47,.9)", fl: GELB, z: "gelb · keine Veränderung", foto: "rot",
         t: "<b>Rotes Licht: nichts passiert.</b> Die Lichtteilchen sind zu energiearm, um Proflavin anzuregen." },
       hitze: { strahl: "transparent", fl: GELB, z: "gelb · keine Veränderung", foto: "start",
-        t: "<b>Erhitzen bis zum Sieden: keine Farbänderung.</b> Wärme allein reicht nicht – die Reaktion wird durch Licht ausgelöst, sie ist photochemisch." },
+        t: "<b>Erhitzen bis zum Sieden: keine Farbänderung.</b> Wärme allein reicht nicht. Die Reaktion wird durch Licht ausgelöst, sie ist photochemisch." },
       luft: { strahl: "transparent", fl: GELB, z: "gelb · Rückreaktion", foto: "start",
         t: "<b>Luft: Das Blau verschwindet wieder.</b> Luftsauerstoff kann EV⁺• das Elektron wieder abnehmen. Diese Rückreaktion haben wir 2025 als mögliche Fehlerquelle bedacht." },
       start: { strahl: "transparent", fl: GELB, z: "gelb · Ausgangszustand", foto: "start",
-        t: "<b>Noch nichts passiert.</b> Die Lösung aus EDTA, Proflavin und Ethylviologen ist gelb – die Farbe kommt vom Proflavin." }
+        t: "<b>Noch nichts passiert.</b> Die Lösung aus EDTA, Proflavin und Ethylviologen ist gelb. Die Farbe kommt vom Proflavin." }
     };
     function zeigen(name) {
       var f = FAELLE[name]; if (!f) return;
@@ -192,7 +192,7 @@
       var stark = anteil > 60 ? "sehr viel" : anteil > 25 ? "viel" : anteil > 8 ? "wenig" : "kaum";
       satz.innerHTML = "Methylenblau schluckt hier <b>" + stark + "</b> Licht. " + (led
         ? "Das ist eine unserer vier LED-Farben: Hier <b>messen</b> wir, wie schnell die Lösung ausbleicht."
-        : "Diese Farbe messen wir nicht. Unser Modell soll aus den vier gemessenen Farben <b>vorhersagen</b>, wie schnell Methylenblau hier ausbleicht – danach prüfen wir es nach.");
+        : "Diese Farbe messen wir nicht. Unser Modell soll aus den vier gemessenen Farben <b>vorhersagen</b>, wie schnell Methylenblau hier ausbleicht. Danach messen wir nach.");
       regler.setAttribute("aria-valuetext", l + " Nanometer, " + Math.round(anteil) + " Prozent der maximalen Absorption");
     }
     regler.min = L0; regler.max = L1; regler.value = regler.getAttribute("value") || 540;
