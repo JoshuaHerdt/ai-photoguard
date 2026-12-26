@@ -262,3 +262,20 @@ body.menue-offen .kopf, body.menue-offen .kopf.voll { background: transparent; c
   .echt2025__reihe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
   .echt2025__bild { flex: 0 0 58%; scroll-snap-align: start; }
 }
+
+/* ── Dezember 2026: eigene Fotos und Frage zur Kasha-Vavilov-Regel ── */
+.frage { margin: clamp(36px, 5vw, 64px) 0 0; padding: clamp(24px, 3vw, 40px); border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--rund); max-width: 760px; }
+.frage .h3 { margin: 6px 0 12px; }
+.frage p:not(.etikett) { margin: 0; color: var(--grau-d); }
+.teamfotos { display: grid; gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
+.teamfotos .medium { aspect-ratio: 4 / 5; }
+@media (min-width: 760px) { .teamfotos { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+.vollbild--foto .h2 { max-width: 19ch; }
+@media (min-width: 760px) {
+  .vollbild--foto > img.standbild { object-position: 0 50%; }
+  .vollbild--foto .vollbild__inhalt > * { margin-left: 56%; }
+  .vollbild--foto .h2 { font-size: clamp(2rem, 3.6vw, 3.6rem); }
+  .vollbild--foto::after { background: linear-gradient(90deg, rgba(7,8,11,0) 30%, rgba(7,8,11,.82) 62%), linear-gradient(0deg, var(--nacht) 0%, rgba(7,8,11,0) 30%, rgba(7,8,11,0) 75%, var(--nacht) 100%); }
+}
+.vollbild--foto .weiter { margin-top: 26px; }
+@media (max-width: 759px) { .vollbild--foto > img.standbild { height: 62%; object-position: 34% 50%; } .vollbild--foto::after { background: linear-gradient(0deg, var(--nacht) 0%, var(--nacht) 40%, rgba(7,8,11,.25) 62%, rgba(7,8,11,.1) 85%, var(--nacht) 100%); } }

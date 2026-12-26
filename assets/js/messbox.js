@@ -2,7 +2,7 @@
    8 Stationen von außen nach innen. Weiter/Zurück, Striche, Pfeiltasten oder automatischer Rundgang;
    Ziehen dreht das Modell. Kein Scroll-Pinning – die Seite scrollt ganz normal (wichtig für Safari/iOS).
    v4: Nachtstudio statt hellem Studio; Station 5: Lichtfarbe selbst wählen; Station 6: Lichttakt in Echtzeit
-   (11 s an, 4 s messen) mit Anzeige, was das Spektrometer sieht; Station 8: die ganze Box aufgeschnitten.
+   (11 s an, 6 s messen) mit Anzeige, was das Spektrometer sieht; Station 8: die ganze Box aufgeschnitten.
    Beschriftungen zeigen auf echte Bauteile – in der Explosionsansicht sinkt der Boden mit ab, damit nichts
    darin verschwindet.
    Direkt verlinkbar: messbox.html#station-5 öffnet Station 5 (praktisch für einen QR-Code an der Box).
@@ -100,6 +100,8 @@
     if (chapterBtn) { if (last && chapterBtn.hidden) chapterArmed = performance.now(); chapterBtn.hidden = !last; }
     const sc = $(".mbx__panels");
     if (sc) { sc.scrollTop = 0; requestAnimationFrame(moreHint); setTimeout(moreHint, 700); }
+    // Sprungmarken wie #platine nicht löschen, sonst springt der Browser nicht dorthin.
+    if (i === 0 && location.hash.length > 1 && !/^#station-/.test(location.hash)) return;
     try { history.replaceState(null, "", i === 0 ? location.pathname + location.search : "#station-" + (i + 1)); } catch (e) { /* eingebettete Ansicht ohne Verlauf */ }
   }
   // Handy: Textfeld einklappen, damit das 3D-Modell mehr Platz bekommt (wird gemerkt)
@@ -738,16 +740,16 @@
       } else ledShown = ledTarget;
       C.setHex(LEDS[ledShown].hex);
 
-      // Lichttakt in Station 6 (Messung): in Echtzeit, 15 s – 11 s an, 4 s aus
+      // Lichttakt in Station 6 (Messung): in Echtzeit, 17 s – 11 s an, 6 s aus
       let chopBeam = 1, scan = 0;
       if (station === 5) {
-        const ph = REDUCED ? 12 : st % 15;
+        const ph = REDUCED ? 12 : st % 17;
         const on = ph < 11;
         if (on) chopBeam = Math.min(1, ph / 0.25, (11 - ph) / 0.25);
-        else { chopBeam = 0; scan = Math.min(1, (ph - 11) / 0.3, (15 - ph) / 0.3); }
+        else { chopBeam = 0; scan = Math.min(1, (ph - 11) / 0.3, (17 - ph) / 0.3); }
         if (takt) {
-          if (taktHead) taktHead.style.left = ((ph / 15) * 100).toFixed(2) + "%";
-          const sec = Math.ceil((on ? 11 : 15) - ph);
+          if (taktHead) taktHead.style.left = ((ph / 17) * 100).toFixed(2) + "%";
+          const sec = Math.ceil((on ? 11 : 17) - ph);
           if (on !== lastOn) {
             takt.classList.toggle("is-off", !on);
             if (taktLabel) taktLabel.textContent = on ? "LED an · Probe wird bestrahlt" : "LED aus · Spektrometer misst";

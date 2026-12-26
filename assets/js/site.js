@@ -415,7 +415,7 @@
     } else show(0);
   });
 
-  // ── Lichttakt in Echtzeit (15 s: 11 s an, 4 s aus) ──
+  // ── Lichttakt in Echtzeit (17 s: 11 s an, 6 s aus) ──
   const cycle = $(".cycle__bar");
   if (cycle && !REDUCED) {
     const head = $(".cycle__head", cycle);
@@ -424,11 +424,61 @@
     const t0 = performance.now();
     function tick(now) {
       if (!on) return;
-      const u = (((now - t0) / 1000) % 15) / 15;
+      const u = (((now - t0) / 1000) % 17) / 17;
       head.style.transform = "translateX(" + (u * (cycle.clientWidth - 3)).toFixed(1) + "px)";
       requestAnimationFrame(tick);
     }
   }
+
+  // ── Kasha-Vavilov: wohin geht die überschüssige Energie? ──
+  const kasha = $("[data-kasha]");
+  if (kasha) {
+    const S1 = 1239.84 / 664, komma = (x) => x.toFixed(2).replace(".", ",");
+    const zeig = (b) => {
+      const nm = +b.dataset.nm, e = 1239.84 / nm, rest = e - S1, y = 165 - rest * 135;
+      kasha.style.setProperty("--c", b.style.getPropertyValue("--c"));
+      kasha.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      $(".ka-pfeil", kasha).setAttribute("y2", y + 10);
+      $(".ka-spitze", kasha).setAttribute("transform", "translate(130 " + y + ")");
+      const n = $(".ka-niveau", kasha); n.setAttribute("y1", y); n.setAttribute("y2", y);
+      let d = "";
+      if (rest > 0.05) { const k = 8, h = (158 - y) / k; d = "M280 " + (y + 3); for (let i = 0; i < k; i++) d += " q" + (i % 2 ? -14 : 14) + " " + h / 2 + " 0 " + h; }
+      $(".ka-waerme", kasha).setAttribute("d", d);
+      const t = $(".ka-wt", kasha); t.style.display = rest > 0.05 ? "" : "none"; t.setAttribute("y", (y + 165) / 2 + 6); t.setAttribute("x", 306);
+      const p = Math.round((rest / e) * 100);
+      $('[data-ka="zahl"]', kasha).textContent = p < 2 ? "Fast nichts geht verloren" : p + " % werden zu Wärme";
+      $('[data-ka="satz"]', kasha).textContent = p < 2
+        ? "Ein Photon mit 660 nm bringt " + komma(e) + " eV mit. Das passt fast genau zum untersten angeregten Zustand."
+        : "Ein Photon mit " + nm + " nm bringt " + komma(e) + " eV mit. " + komma(rest) + " eV davon sind zu viel. Danach steht das Molekül an derselben Stelle wie bei rotem Licht.";
+    };
+    kasha.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => zeig(b)));
+    zeig($('button[aria-pressed="true"]', kasha));
+  }
+
+  // ── Lux oder Photonen (Hellempfindlichkeit CIE 1924) ──
+  const lux = $("[data-lux]");
+  if (lux) {
+    const NM = [450, 480, 590, 660], V = [0.038, 0.139, 0.757, 0.061];
+    const N = NM.map((l, i) => l / V[i]).map((x, i, a) => x / a[2]), max = Math.max.apply(null, N);
+    const zeig = (b) => {
+      const auge = b.dataset.ansicht === "auge";
+      lux.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      $(".lux__titel", lux).textContent = auge ? "So empfindlich ist unser Auge (Maximum = 100 %)" : "So viele Lichtteilchen stecken hinter demselben Lux-Wert (Gelb = 1)";
+      lux.querySelectorAll(".lux__balken > div").forEach((z, i) => {
+        z.style.setProperty("--w", (auge ? V[i] * 100 : (N[i] / max) * 100) + "%");
+        $("b", z).textContent = auge ? Math.round(V[i] * 100) + " %" : N[i] < 1.05 ? "1×" : Math.round(N[i]) + "×";
+      });
+    };
+    lux.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => zeig(b)));
+    zeig($("button", lux));
+  }
+
+  // ── Platine zum Antippen ──
+  const hs = $("[data-hotspots]");
+  if (hs) hs.querySelectorAll(".hs__p").forEach((b) => b.addEventListener("click", () => {
+    hs.querySelectorAll(".hs__p").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    hs.querySelectorAll(".hs__t").forEach((x) => x.classList.toggle("is-on", x.dataset.hsT === b.dataset.hs));
+  }));
 
   // ── Diagramm 2025: Spannung der Konzentrationszelle (eigene Messwerte aus dem Poster) ──
   const volt = $(".volt");

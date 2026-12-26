@@ -27,10 +27,10 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/video/labor-blau-poster.webp" as="image" />
-  <link rel="stylesheet" href="assets/css/site.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.1" />
+  <link rel="stylesheet" href="assets/css/site.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.2" />
   <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");["pagereveal","pageswap"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(function(){});});}});});</script>
 </head>
 <body data-page="wissen">
@@ -247,7 +247,62 @@
       </div>
     </section>
 
-    <section class="sec rounded-top" data-theme="light" aria-labelledby="mb-real-h">
+    <section class="sec rounded-top" id="kasha" data-theme="dark" aria-labelledby="ka-h" style="background: var(--night-2)">
+      <div class="wrap">
+        <header class="sec-head sec-head--row">
+          <div>
+            <p class="kicker" data-reveal>Die Kasha-Vavilov-Regel · zum Ausprobieren</p>
+            <h2 class="h2" id="ka-h" data-reveal>Ist dem Molekül die Farbe egal?</h2>
+          </div>
+          <p class="lead" data-reveal>Ein blaues Lichtteilchen bringt viel mehr Energie mit als ein rotes. Trotzdem startet das Molekül danach vom selben Punkt. Wähle eine Lichtfarbe und schau, wo die Energie bleibt.</p>
+        </header>
+        <div class="kasha" data-kasha data-reveal>
+          <div class="kasha__bild">
+            <svg viewBox="0 0 640 400" role="img" aria-label="Energieschema: Ein Lichtteilchen hebt das Molekül an, die überschüssige Energie wird zu Wärme, danach startet jede Reaktion vom selben untersten angeregten Zustand.">
+              <line x1="60" x2="600" y1="350" y2="350" class="ka-stufe"/><text x="60" y="376" class="ka-t">Grundzustand</text>
+              <line x1="250" x2="600" y1="165" y2="165" class="ka-stufe ka-stufe--s1"/><text x="600" y="152" class="ka-t" text-anchor="end">unterster angeregter Zustand</text>
+              <g class="ka-licht"><line class="ka-pfeil" x1="130" x2="130" y1="350" y2="165"/><path class="ka-spitze" d="M-9 14 L0 0 L9 14z"/><line class="ka-niveau" x1="90" x2="300" y1="165" y2="165"/></g>
+              <path class="ka-waerme" d="" fill="none"/><text class="ka-t ka-wt" x="300" y="120">Wärme</text>
+              <line x1="470" x2="470" y1="172" y2="330" class="ka-weiter"/><path d="M461 326 L470 342 L479 326z" class="ka-weiter-s"/><text x="486" y="250" class="ka-t">Sauerstoff,</text><text x="486" y="272" class="ka-t">Ausbleichen</text>
+            </svg>
+            <p class="credit">Vereinfachtes Schema. Überschuss gerechnet gegenüber dem Absorptionsmaximum bei 664 nm (1,87 eV).</p>
+          </div>
+          <div class="kasha__text">
+            <div class="kasha__knopf" role="group" aria-label="Lichtfarbe wählen">
+              <button type="button" data-nm="450" style="--c: #6f7cff" aria-pressed="true">450 nm</button><button type="button" data-nm="480" style="--c: #22cfdc" aria-pressed="false">480 nm</button><button type="button" data-nm="590" style="--c: #ffab2e" aria-pressed="false">590 nm</button><button type="button" data-nm="660" style="--c: #ff4a3d" aria-pressed="false">660 nm</button>
+            </div>
+            <div aria-live="polite"><p class="kasha__zahl" data-ka="zahl"></p><p data-ka="satz"></p></div>
+            <p><b>Warum?</b> Der Überschuss wird in billionstel Sekunden zu Wärme. Das geht viel schneller als alles, was danach kommt. Michael Kasha beschrieb das 1950. <a class="ref" href="quellen.html#q25">[25]</a></p>
+          </div>
+        </div>
+        <div class="cards cards--3" style="margin-top: 36px">
+          <article class="card" data-reveal><p class="card__n">Was daraus folgt</p><h3 class="h3">Zählen statt Farbe</h3><p>Gilt die Regel auch beim Ausbleichen, dann zählt nur, wie viele Lichtteilchen geschluckt wurden. Genau darauf baut unsere Vorhersage auf.</p></article>
+          <article class="card" data-reveal style="--d: 60ms"><p class="card__n">Wo man aufpassen muss</p><h3 class="h3">Es gibt Ausnahmen</h3><p>Die Regel wurde für leuchtende Moleküle aufgestellt. Der blaue Stoff Azulen hält sich nicht daran. Ob sie für das Ausbleichen von Methylenblau gilt, muss man messen. <a class="ref" href="quellen.html#q26">[26]</a></p></article>
+          <article class="card" data-reveal style="--d: 120ms"><p class="card__n">Was wir herausfinden wollen</p><h3 class="h3">Eine Zahl mit Fehlergrenze</h3><p>Wie gleich ist die Ausbeute zwischen 450 und 660 nm wirklich? Eine deutliche Abweichung wäre kein Fehlschlag, sondern der spannendere Befund.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec rounded-top" id="lux" data-theme="light" aria-labelledby="lux-h">
+      <div class="wrap split" style="align-items: start">
+        <div>
+          <p class="kicker" data-reveal>Licht richtig messen</p>
+          <h2 class="h2" id="lux-h" data-reveal>Hell für uns ist nicht hell fürs Molekül</h2>
+          <p class="lead" data-reveal>Helligkeit in Lux ist auf das menschliche Auge zugeschnitten. Gelb sehen wir gut, Tiefrot und Königsblau kaum. Einem Farbstoff ist das egal: Er schluckt einzelne Lichtteilchen.</p>
+          <p data-reveal>Zeigt der Lichtsensor bei zwei LEDs denselben Lux-Wert, können also ganz verschieden viele Lichtteilchen unterwegs sein. Deshalb rechnen wir jede LED in Photonen um, bevor wir Farben vergleichen.</p>
+        </div>
+        <div class="lux" data-lux data-reveal>
+          <div class="lux__knopf" role="group" aria-label="Ansicht wählen"><button type="button" data-ansicht="auge" aria-pressed="true">So sieht es das Auge</button><button type="button" data-ansicht="photonen" aria-pressed="false">So zählt das Molekül</button></div>
+          <p class="lux__titel" aria-live="polite"></p>
+          <div class="lux__balken">
+            <div style="--c: #5b67f0"><span>450 nm</span><i></i><b></b></div><div style="--c: #12a9b6"><span>480 nm</span><i></i><b></b></div><div style="--c: #e8930c"><span>590 nm</span><i></i><b></b></div><div style="--c: #e2372b"><span>660 nm</span><i></i><b></b></div>
+          </div>
+          <p class="credit">Hellempfindlichkeit des Auges nach CIE 1924 <a class="ref" href="quellen.html#q27">[27]</a>. Photonen: eigene Rechnung, λ geteilt durch Hellempfindlichkeit, für genau eine Wellenlänge je LED.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec rounded-top" data-theme="dark" aria-labelledby="mb-real-h">
       <div class="wrap split split--rev">
         <div class="split__media" data-reveal>
           <figure class="frame frame--wide"><img src="assets/img/foto-methylenblau-kolben.webp" alt="Methylenblau löst sich in einem Rundkolben mit Wasser und bildet einen blauen Wirbel" loading="lazy" data-parallax /><figcaption>Foto: WikiProfPC, CC BY-SA 4.0</figcaption></figure>
@@ -325,7 +380,7 @@
           <ul><li><a href="#film" data-film>Film ansehen</a></li><li><a href="quellen.html">Quellen &amp; Bildnachweis</a></li><li><a href="quellen.html#impressum">Impressum</a></li><li><a href="quellen.html#datenschutz">Datenschutz</a></li></ul>
         </div>
       </div>
-      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 10. Oktober 2026</span></div>
+      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 26. Dezember 2026</span></div>
     </div>
   </footer>
 
@@ -334,11 +389,11 @@
     <div class="film__bar"><span>AI-Photoguard · Flug durch die Messbox · 1:30 · mit Ton</span><button class="film__x" type="button" data-film-close aria-label="Film schließen">×</button></div>
   </dialog>
 </div>
-<script src="assets/js/uebergaenge.js?v=6.1" defer></script>
+<script src="assets/js/uebergaenge.js?v=6.2" defer></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/site.js?v=6.1" defer></script>
-<script src="assets/js/molekuel.js?v=6.1" defer></script>
+<script src="assets/js/site.js?v=6.2" defer></script>
+<script src="assets/js/molekuel.js?v=6.2" defer></script>
 </body>
 </html>

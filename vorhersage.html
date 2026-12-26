@@ -27,10 +27,10 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/video/led-farben-poster.webp" as="image" />
-  <link rel="stylesheet" href="assets/css/site.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.1" />
+  <link rel="stylesheet" href="assets/css/site.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.2" />
   <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");["pagereveal","pageswap"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(function(){});});}});});</script>
 </head>
 <body data-page="vorhersage">
@@ -123,7 +123,7 @@
         <header class="sec-head">
           <p class="kicker" data-reveal>Das „AI“ im Namen · zum Ausprobieren</p>
           <h2 class="h2" id="ai-h" data-reveal>Aus vier Punkten eine Vorhersage</h2>
-          <p class="lead" data-reveal>Aus den vier gemessenen <button class="term" type="button" popovertarget="g-rate">Bleichraten</button> lernt ein <button class="term" type="button" popovertarget="g-reg">Regressionsmodell</button> eine Kurve – und sagt damit die Rate für eine fünfte Wellenlänge λ₅ voraus. Am Regler lässt sich λ₅ verschieben; daneben rechnen die Formeln mit, auf denen unsere Erwartung beruht.</p>
+          <p class="lead" data-reveal>Aus den vier gemessenen <button class="term" type="button" popovertarget="g-rate">Bleichraten</button> und dem, was die Physik erwartet, macht ein <button class="term" type="button" popovertarget="g-reg">Regressionsmodell</button> eine Kurve – und sagt damit die Rate für eine fünfte Wellenlänge λ₅ voraus. Am Regler lässt sich λ₅ verschieben; daneben rechnen die Formeln mit, auf denen unsere Erwartung beruht.</p>
         </header>
         <div class="lab" data-reveal>
           <figure class="lab__fig">
@@ -181,11 +181,11 @@
         </div>
         <ol class="reg__steps" style="max-width: 760px; margin-top: 40px">
           <li data-reveal><span>1</span>Messen bei vier Farben – vier echte Bleichraten k</li>
-          <li data-reveal style="--d: 60ms"><span>2</span>Modell anpassen – Kurve durch die vier Punkte</li>
+          <li data-reveal style="--d: 60ms"><span>2</span>Mit der Physik vergleichen – das Modell lernt nur die Abweichung</li>
           <li data-reveal style="--d: 120ms"><span>3</span>Fünfte Farbe vorhersagen – den Wert bei λ₅ ablesen</li>
           <li data-reveal style="--d: 180ms"><span>4</span>Nachmessen – stimmt die Vorhersage?</li>
         </ol>
-        <p class="lead" data-reveal style="max-width: 46em">Das Modell kennt die Formeln oben nicht – es lernt den Zusammenhang allein aus unseren Messpunkten. Stimmt unsere Erwartung, landet die Vorhersage auf der gestrichelten Kurve. Liegt sie daneben, zum Beispiel weil energiereiches blaues Licht zusätzlich schadet, haben wir etwas Neues herausgefunden. Keine Blackbox, sondern eine Kurve, die man erklären kann.</p>
+        <p class="lead" data-reveal style="max-width: 46em">Die gestrichelte Kurve hat einen Grund: Nach der <a href="wissen.html#kasha">Kasha-Vavilov-Regel</a> sollte nur zählen, wie viele Lichtteilchen geschluckt werden, nicht welche Farbe sie haben. Landen unsere Messpunkte auf der Kurve, spricht das für die Regel. Liegen sie daneben, zum Beispiel weil energiereiches blaues Licht zusätzlich schadet, haben wir etwas Neues herausgefunden.</p>
         <p class="credit" data-reveal>Beispielrechnung mit c = 10 µmol/L und d = 1 cm, bei gleicher Lichtleistung und relativ zur roten LED. Die fünfte Wellenlänge legen wir noch fest.</p>
       </div>
     </section>
@@ -195,14 +195,14 @@
         <header class="sec-head sec-head--row">
           <div>
             <p class="kicker" data-reveal>Das „AI“ im Namen</p>
-            <h2 class="h2" id="ai-wie-h" data-reveal>Keine Blackbox, sondern eine Kurve</h2>
+            <h2 class="h2" id="ai-wie-h" data-reveal>Erst die Physik, dann das Lernen</h2>
           </div>
-          <p class="lead" data-reveal>Das Modell kennt unsere Formeln nicht. Es lernt den Zusammenhang allein aus den Messpunkten – und muss sich danach an einer echten Messung beweisen.</p>
+          <p class="lead" data-reveal>Vier Messpunkte sind wenig für eine KI. Deshalb muss sie nicht bei null anfangen: Die Physik gibt die Kurve vor, das Modell sucht nur nach dem, was sie nicht erklärt.</p>
         </header>
         <div class="cards cards--4">
           <article class="card" data-reveal><p class="card__n">01 · Messen</p><h3 class="h3">Vier Bleichraten</h3><p>Bei 660, 590, 480 und 450 nm messen wir, wie schnell die Absorbanz sinkt – je dreimal, mit Blindprobe.</p></article>
-          <article class="card" data-reveal style="--d: 60ms"><p class="card__n">02 · Lernen</p><h3 class="h3">Kurve anpassen</h3><p>Ein Regressionsmodell legt die am besten passende Kurve durch die vier Punkte – samt Unsicherheit.</p></article>
-          <article class="card" data-reveal style="--d: 120ms"><p class="card__n">03 · Vorhersagen</p><h3 class="h3">Wert bei λ₅</h3><p>An der fünften Wellenlänge lesen wir die vorhergesagte Bleichrate ab – bevor wir dort messen.</p></article>
+          <article class="card" data-reveal style="--d: 60ms"><p class="card__n">02 · Lernen</p><h3 class="h3">Abweichung finden</h3><p>Wo liegt die Messung neben der Rechnung? Nur diesen Rest lernt das Modell. Ist er klein, reicht die Physik.</p></article>
+          <article class="card" data-reveal style="--d: 120ms"><p class="card__n">03 · Vorhersagen</p><h3 class="h3">Wert bei λ₅</h3><p>Wir rechnen 300-mal mit leicht gestreuten Werten. So entsteht eine Bleichrate samt Unsicherheit – bevor wir dort messen.</p></article>
           <article class="card" data-reveal style="--d: 180ms"><p class="card__n">04 · Prüfen</p><h3 class="h3">Nachmessen</h3><p>Dann messen wir bei λ₅ wirklich. Stimmt die Vorhersage? Und wenn nicht: Was haben wir übersehen?</p></article>
         </div>
         <div class="note" data-reveal style="margin-top: 28px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><b>Ehrlich gesagt:</b> Messdaten haben wir noch keine. Alle Kurven auf dieser Seite sind als Literaturdaten oder Erwartung beschriftet. Sobald die ersten Messreihen laufen, zeigt der Regler oben automatisch unsere echten Punkte.</span></div>
@@ -217,13 +217,13 @@
           <p class="lead" data-reveal>Eine Vorhersage ist nur so gut wie die Messung dahinter. Deshalb bekommt jede mögliche Störquelle ihre eigene Kontrolle.</p>
         </header>
         <figure class="cycle" data-reveal>
-          <span class="kicker">Ein Messtakt · 15 Sekunden · in Echtzeit</span>
+          <span class="kicker">Ein Messtakt · 17 Sekunden · in Echtzeit</span>
           <div class="cycle__bar">
             <div class="cycle__on"><span>LED an · 11 s</span></div>
-            <div class="cycle__off"><span>4 s messen</span></div>
+            <div class="cycle__off"><span>6 s messen</span></div>
             <i class="cycle__head" aria-hidden="true"></i>
           </div>
-          <figcaption class="cycle__note">Das Spektrometer misst nur, wenn die LED aus ist. So sieht es nur das Licht, das durch die Probe kommt – nicht die LED selbst.</figcaption>
+          <figcaption class="cycle__note">Das Spektrometer misst nur, wenn die LED aus ist. So sieht es nur das Licht, das durch die Probe kommt – nicht die LED selbst. Warum 6 Sekunden Pause? In unserer Simulation ergibt das pro Lauf 1.264 statt 477 brauchbare Messungen und einen um 34 % kleineren Fehler als mit 4 Sekunden.</figcaption>
         </figure>
         <div class="accs" data-reveal>
           <details class="acc"><summary>Nullprobe<i aria-hidden="true"></i></summary><div class="acc__body"><p>Dieselbe Lösung durchläuft denselben Ablauf, aber ohne Licht. So sehen wir, ob sich Methylenblau auch im Dunkeln verändert.</p></div></details>
@@ -231,6 +231,9 @@
           <details class="acc"><summary>Zwillingsküvette<i aria-hidden="true"></i></summary><div class="acc__body"><p>Eine gleich gefüllte Küvette steht immer daneben, wird aber nie bestrahlt. Sie zeigt, was Wärme und Zeit allein bewirken.</p></div></details>
           <details class="acc"><summary>Streulicht-Korrektur<i aria-hidden="true"></i></summary><div class="acc__body"><p>Luftbläschen und Schlieren streuen Licht in allen Farben. Darum ziehen wir den Wert bei 790–810 nm, wo Methylenblau kaum absorbiert, vom Messwert bei 660–668 nm ab. Ein Fenster bei 890–910 nm dient als Kontrolle.</p></div></details>
           <details class="acc"><summary>Temperatur<i aria-hidden="true"></i></summary><div class="acc__body"><p>Wärme könnte das Ausbleichen beschleunigen. Ein Fühler in der Zwillingsküvette (±0,2 °C) und ein Sensor in der Kammer zeichnen die Temperatur mit auf.</p></div></details>
+          <details class="acc"><summary>Photonen statt Lux<i aria-hidden="true"></i></summary><div class="acc__body"><p>Lux misst, wie hell etwas für unser Auge ist. Für den Farbstoff zählt die Zahl der Lichtteilchen. Deshalb nehmen wir das Spektrum jeder LED auf und rechnen den Lux-Wert um. <a href="wissen.html#lux">Mehr dazu</a></p></div></details>
+          <details class="acc"><summary>Weniger Farbe, weniger Treffer<i aria-hidden="true"></i></summary><div class="acc__body"><p>Während die Probe ausbleicht, schluckt sie immer weniger Licht. Darum rechnen wir den geschluckten Anteil laufend neu aus, statt nur die Zeit zu stoppen.</p></div></details>
+          <details class="acc"><summary>Nicht zu konzentriert<i aria-hidden="true"></i></summary><div class="acc__body"><p>In starken Lösungen lagern sich Methylenblau-Moleküle zu Paaren zusammen. Die Paare schlucken andere Farben als einzelne Moleküle. Mit einer verdünnten Lösung bleibt dieser Effekt klein.</p></div></details>
           <details class="acc"><summary>Gleiche Bedingungen<i aria-hidden="true"></i></summary><div class="acc__body"><p>Alle vier LED-Farben laufen über denselben Treiber mit 350 mA und sitzen dank der Passstifte an exakt derselben Stelle. So unterscheiden sich die Messungen nur in der Lichtfarbe.</p></div></details>
         </div>
       </div>
@@ -286,7 +289,7 @@
           <ul><li><a href="#film" data-film>Film ansehen</a></li><li><a href="quellen.html">Quellen &amp; Bildnachweis</a></li><li><a href="quellen.html#impressum">Impressum</a></li><li><a href="quellen.html#datenschutz">Datenschutz</a></li></ul>
         </div>
       </div>
-      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 10. Oktober 2026</span></div>
+      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 26. Dezember 2026</span></div>
     </div>
   </footer>
 
@@ -295,13 +298,13 @@
     <div class="film__bar"><span>AI-Photoguard · Flug durch die Messbox · 1:30 · mit Ton</span><button class="film__x" type="button" data-film-close aria-label="Film schließen">×</button></div>
   </dialog>
 </div>
-<script src="assets/js/uebergaenge.js?v=6.1" defer></script>
+<script src="assets/js/uebergaenge.js?v=6.2" defer></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/site.js?v=6.1" defer></script>
-<script src="assets/data/methylenblau.js?v=6.1" defer></script>
-<script src="assets/data/messdaten.js?v=6.1" defer></script>
-<script src="assets/js/vorhersage.js?v=6.1" defer></script>
+<script src="assets/js/site.js?v=6.2" defer></script>
+<script src="assets/data/methylenblau.js?v=6.2" defer></script>
+<script src="assets/data/messdaten.js?v=6.2" defer></script>
+<script src="assets/js/vorhersage.js?v=6.2" defer></script>
 </body>
 </html>

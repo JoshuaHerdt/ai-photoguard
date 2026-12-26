@@ -28,10 +28,10 @@
   <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/vendor/three.min.js" as="script" />
   <link rel="preload" href="assets/data/messbox-data.js" as="script" />
-  <link rel="stylesheet" href="assets/css/site.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.1" />
-  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.1" />
+  <link rel="stylesheet" href="assets/css/site.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.2" />
+  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.2" />
   <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");["pagereveal","pageswap"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(function(){});});}});});</script>
 </head>
 <body data-page="messbox" data-nolenis>
@@ -134,11 +134,11 @@
           <article class="mbx__panel" data-step="5">
             <div class="st-head"><span class="st-num">06<small> / 08</small></span><p class="kicker">Messung</p></div>
             <h2 class="h3">Licht an. Licht aus. Messen.</h2>
-            <p>Die LED bestrahlt die Probe von oben, das Spektrometer misst quer dazu – aber nur in der 4-Sekunden-Pause. Der Takt läuft hier in Echtzeit.</p>
+            <p>Die LED bestrahlt die Probe von oben, das Spektrometer misst quer dazu – aber nur in der 6-Sekunden-Pause. Der Takt läuft hier in Echtzeit.</p>
             <div class="takt" aria-hidden="true">
               <div class="takt__state"><span class="takt__label">LED an · Probe wird bestrahlt</span><em class="takt__left">noch 11 s</em></div>
               <div class="takt__bar"><b></b><s></s><i></i></div>
-              <div class="takt__legend"><span>0 s</span><span>LED an 11 s</span><span>messen 4 s</span></div>
+              <div class="takt__legend"><span>0 s</span><span>LED an 11 s</span><span>messen 6 s</span></div>
               <div class="scope">
                 <div class="scope__head"><span>Spektrometer-Sicht · Schema</span><b class="scope__state">geblendet</b></div>
                 <svg viewBox="0 0 300 92" preserveAspectRatio="none">
@@ -172,7 +172,7 @@
             <ul class="sum">
               <li style="--c: var(--blue-light)"><b>Dunkelkammer</b>kein fremdes Licht</li>
               <li style="--c: var(--l660)"><b>4 Lichtfarben</b>an genau einem Platz</li>
-              <li style="--c: #fff"><b>Messen im Takt</b>11 s Licht, 4 s messen</li>
+              <li style="--c: #fff"><b>Messen im Takt</b>11 s Licht, 6 s messen</li>
               <li style="--c: var(--l590)"><b>Zwillingsprobe</b>als Kontrolle</li>
             </ul>
           </article>
@@ -201,8 +201,51 @@
           <div class="num-card"><p class="num-card__v"><span data-count="25">25</span><small>Teile</small></p><p>Selbst konstruierte Druckteile aus schwarzem PLA, zusammen etwa 860 g.</p></div>
           <div class="num-card"><p class="num-card__v">0,30<small>mm</small></p><p>Spiel an den Passstiften – etwa drei Blatt Papier. Passungstest am 08.09.2026 bestanden.</p></div>
           <div class="num-card"><p class="num-card__v"><span data-count="4">4</span><small>LEDs</small></p><p>Wechselmodule à 3 W bei 660, 590, 480 und 450 nm – alle am selben Platz, mit 350 mA.</p></div>
-          <div class="num-card"><p class="num-card__v"><span data-count="15">15</span><small>s Takt</small></p><p>11 Sekunden Licht, 4 Sekunden Dunkel – gemessen wird nur in der Pause.</p></div>
+          <div class="num-card"><p class="num-card__v"><span data-count="17">17</span><small>s Takt</small></p><p>11 Sekunden Licht, 6 Sekunden Dunkel – gemessen wird nur in der Pause.</p></div>
         </div>
+      </div>
+    </section>
+
+    <section class="sec rounded-top" id="platine" data-theme="light" aria-labelledby="pl-h">
+      <div class="wrap">
+        <header class="sec-head sec-head--row">
+          <div>
+            <p class="kicker" data-reveal>Echtes Foto · zum Antippen</p>
+            <h2 class="h2" id="pl-h" data-reveal>Das Gehirn der Messung</h2>
+          </div>
+          <p class="lead" data-reveal>Diese Steuerplatine haben wir selbst entworfen und von Hand bestückt. Tippe auf die Punkte und finde heraus, was jedes Teil macht.</p>
+        </header>
+        <div class="hs" data-hotspots data-reveal>
+          <div class="hs__bild"><img src="assets/img/foto26-platine.webp" width="1600" height="1467" alt="Grüne Steuerplatine von oben mit Mini-Computer, Steckern, Widerständen und Stromquelle" loading="lazy" /><button type="button" class="hs__p" style="left: 22%; top: 60%" data-hs="esp" aria-pressed="true" aria-label="Mini-Computer (ESP32)"><i>1</i></button><button type="button" class="hs__p" style="left: 92%; top: 23%" data-hs="ldd" aria-pressed="false" aria-label="Stromquelle (LDD-350L)"><i>2</i></button><button type="button" class="hs__p" style="left: 59.5%; top: 14%" data-hs="mos" aria-pressed="false" aria-label="Elektronische Schalter (MOSFETs)"><i>3</i></button><button type="button" class="hs__p" style="left: 36%; top: 6%" data-hs="stk" aria-pressed="false" aria-label="Steckplätze"><i>4</i></button><button type="button" class="hs__p" style="left: 77.4%; top: 61%" data-hs="reg" aria-pressed="false" aria-label="Spannungswandler"><i>5</i></button><button type="button" class="hs__p" style="left: 55.9%; top: 72%" data-hs="bz" aria-pressed="false" aria-label="Summer"><i>6</i></button></div>
+          <div class="hs__texte" aria-live="polite"><div class="hs__t is-on" data-hs-t="esp"><p class="card__n">1 / 6</p><h3 class="h3">Mini-Computer (ESP32)</h3><p>Er gibt den Takt vor, schaltet das Licht und schreibt mit. Dazu braucht er keinen PC.</p></div><div class="hs__t" data-hs-t="ldd"><p class="card__n">2 / 6</p><h3 class="h3">Stromquelle (LDD-350L)</h3><p>Sie hält den Strom durch die LED konstant bei 350 mA. Ohne sie würde die Helligkeit schwanken.</p></div><div class="hs__t" data-hs-t="mos"><p class="card__n">3 / 6</p><h3 class="h3">Elektronische Schalter (MOSFETs)</h3><p>Ein Schalter für den Takt, einer als Sicherung: Die LED geht nur an, wenn der Lichtkopf richtig sitzt. Der dritte schaltet die Luftpumpe.</p></div><div class="hs__t" data-hs-t="stk"><p class="card__n">4 / 6</p><h3 class="h3">Steckplätze</h3><p>Hier kommen Bedienfeld, Speicherkarte und Temperatursensoren an. Jedes LED-Modul trägt einen eigenen Widerstand als Ausweis, so erkennt die Platine die Farbe.</p></div><div class="hs__t" data-hs-t="reg"><p class="card__n">5 / 6</p><h3 class="h3">Spannungswandler</h3><p>Er macht aus 12 Volt die 5 Volt, die der Mini-Computer braucht.</p></div><div class="hs__t" data-hs-t="bz"><p class="card__n">6 / 6</p><h3 class="h3">Summer</h3><p>Er piept, wenn etwas nicht stimmt oder das LED-Modul gewechselt werden soll.</p></div></div>
+        </div>
+        <p class="credit" data-reveal>Eigenes Foto, Dezember 2026, freigestellt. Die Platine gehört zu unserer Testreihe, die offizielle Messbox ist v4.1.</p>
+      </div>
+    </section>
+
+    <section class="sec rounded-top" id="testreihe" data-theme="dark" aria-labelledby="tr-h">
+      <div class="wrap">
+        <header class="sec-head sec-head--row">
+          <div>
+            <p class="kicker" data-reveal>Testreihe · neben der Messbox v4.1</p>
+            <h2 class="h2" id="tr-h" data-reveal>Geht es noch dunkler?</h2>
+          </div>
+          <p class="lead" data-reveal>Neben der gedruckten Messbox erproben wir Teile, die noch genauer arbeiten könnten. So sehen wir, was wirklich besser misst.</p>
+        </header>
+        <div class="reihe" data-reveal>
+          <figure class="reihe__bild"><img src="assets/img/foto26-kammer.webp" alt="Eine Kammer aus Aluminiumplatten wird mit einem Schraubendreher verschraubt" loading="lazy" width="1600" height="1067" /></figure>
+          <div class="reihe__text"><p class="card__n">Kammer aus Aluminium</p><h3 class="h2">Metall lässt kein Licht durch</h3><p>Dünner schwarzer Kunststoff ist für rotes Licht nicht ganz dicht. 3 mm Aluminium schon. Kritisch bleiben dann nur noch Fugen und Kabellöcher.</p></div>
+        </div>
+        <div class="reihe reihe--rechts" data-reveal>
+          <figure class="reihe__bild"><img src="assets/img/foto26-gehaeuse.webp" alt="Steuerplatine in einem weißen gedruckten Gehäuse, daneben orange und schwarze Druckteile" loading="lazy" width="1800" height="1200" /></figure>
+          <div class="reihe__text"><p class="card__n">Elektronik im eigenen Gehäuse</p><h3 class="h2">Leuchtendes bleibt draußen</h3><p>Der Mini-Computer hat selbst eine kleine Leuchte. In einer Dunkelkammer wäre sie eine Störquelle, deshalb sitzt er in einem eigenen gedruckten Kasten.</p></div>
+        </div>
+        <div class="cards cards--3" style="margin-top: clamp(40px, 6vw, 80px)">
+          <article class="card" data-reveal><p class="card__n">Wärme</p><h3 class="h3">Eine warme LED leuchtet schwächer</h3><p>Ein Temperatursensor am Kühlkörper zeigt, wie warm die LED wird. So lässt sich ihre Helligkeit in der Auswertung korrigieren.</p></article>
+          <article class="card" data-reveal style="--d: 60ms"><p class="card__n">Luft</p><h3 class="h3">Ohne Sauerstoff kein Angriff</h3><p>Beim Ausbleichen wird Sauerstoff gebraucht. Eine kleine Pumpe liefert Luft nach, damit er in der Küvette nicht knapp wird.</p></article>
+          <article class="card" data-reveal style="--d: 120ms"><p class="card__n">Sicherung</p><h3 class="h3">Licht nur, wenn alles sitzt</h3><p>Ein Magnetkontakt prüft, ob der Lichtkopf richtig aufliegt. Sonst bleibt die LED aus.</p></article>
+        </div>
+        <p class="credit" data-reveal>Eigene Fotos, Dezember 2026.</p>
       </div>
     </section>
 
@@ -243,11 +286,11 @@
           <div><dt>Steuerung</dt><dd>ESP32, außerhalb der Kammer</dd></div>
           <div><dt>Spektrometer</dt><dd>Vernier Go Direct SpectroVis Plus, 380–950 nm <a class="ref" href="quellen.html#q15">[15]</a></dd></div>
           <div><dt>Geometrie</dt><dd>Licht von oben, Messung quer dazu (90°), während der Bestrahlung</dd></div>
-          <div><dt>Lichttakt</dt><dd>15 s: 11 s an, 4 s aus – gemessen wird im Dunkeln</dd></div>
+          <div><dt>Lichttakt</dt><dd>17 s: 11 s an, 6 s aus – gemessen wird im Dunkeln</dd></div>
           <div><dt>Kontrollen</dt><dd>Zwillingsküvette mit Fühler (±0,2 °C), Klimasensor BME280</dd></div>
           <div><dt>Passung</dt><dd>3 Passstifte Ø 4 mm, Spiel 0,30 mm – Test am 08.09.2026 bestanden</dd></div>
           <div><dt>LED-Wechsel</dt><dd>Kopf 15 mm hoch, 75 mm zur Seite, ca. 29 s</dd></div>
-          <div><dt>Stand</dt><dd>Konstruktion v4.1 vom 21.09.2026 – jetzt wird vermessen, gedruckt und gebaut</dd></div>
+          <div><dt>Stand</dt><dd>Konstruktion v4.1 vom 21.09.2026 – jetzt im Bau</dd></div>
         </dl>
       </div>
     </section>
@@ -302,7 +345,7 @@
           <ul><li><a href="#film" data-film>Film ansehen</a></li><li><a href="quellen.html">Quellen &amp; Bildnachweis</a></li><li><a href="quellen.html#impressum">Impressum</a></li><li><a href="quellen.html#datenschutz">Datenschutz</a></li></ul>
         </div>
       </div>
-      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 10. Oktober 2026</span></div>
+      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 26. Dezember 2026</span></div>
     </div>
   </footer>
 
@@ -311,11 +354,11 @@
     <div class="film__bar"><span>AI-Photoguard · Flug durch die Messbox · 1:30 · mit Ton</span><button class="film__x" type="button" data-film-close aria-label="Film schließen">×</button></div>
   </dialog>
 </div>
-<script src="assets/js/uebergaenge.js?v=6.1" defer></script>
+<script src="assets/js/uebergaenge.js?v=6.2" defer></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/site.js?v=6.1" defer></script>
-<script src="assets/js/messbox.js?v=6.1" defer></script>
+<script src="assets/js/site.js?v=6.2" defer></script>
+<script src="assets/js/messbox.js?v=6.2" defer></script>
 </body>
 </html>

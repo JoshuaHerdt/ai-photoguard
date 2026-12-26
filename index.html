@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#07080b">
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/v6.css?v=6.1">
-<link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.1">
+<link rel="stylesheet" href="assets/css/v6.css?v=6.2">
+<link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.2">
 </head>
 <body data-kopf="dunkel">
 
@@ -140,13 +140,13 @@
       </figure>
       <div class="fakten">
         <div class="fakt" data-zeigen><b>4</b><p>LED-Farben: 450, 480, 590 und 660 nm. Bei 664 nm schluckt Methylenblau am stärksten.</p></div>
-        <div class="fakt" data-zeigen style="--v: 100ms"><b>11 + 4 s</b><p>Takt: 11 Sekunden Licht, 4 Sekunden Messen im Dunkeln – sonst misst der Sensor die LED mit.</p></div>
+        <div class="fakt" data-zeigen style="--v: 100ms"><b>11 + 6 s</b><p>Takt: 11 Sekunden Licht, 6 Sekunden Messen im Dunkeln – sonst misst der Sensor die LED mit.</p></div>
         <div class="fakt" data-zeigen style="--v: 200ms"><b>90°</b><p>Licht von oben, Messstrahl quer. So sieht der Sensor die LED nicht direkt.</p></div>
       </div>
       <div class="messbox-unten">
         <figure class="medium" data-zeigen>
-          <video muted playsinline loop autoplay preload="metadata" poster="assets/video/druck-poster.webp" data-src-lg="assets/video/druck.mp4" aria-hidden="true"></video>
-          <figcaption>Symbolvideo 3D-Druck · Borja Lopez / Pexels</figcaption>
+          <img src="assets/img/foto26-gehaeuse.webp" alt="Steuerplatine in einem weißen gedruckten Gehäuse, daneben orange und schwarze Druckteile" width="1800" height="1200" loading="lazy">
+          <figcaption>Eigenes Foto · Elektronik und Druckteile unserer Testreihe</figcaption>
         </figure>
         <div>
           <h3 class="h3" data-zeigen>Selbst konstruiert, selbst gedruckt.</h3>
@@ -155,6 +155,18 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- Eigene Fotos aus der Werkstatt -->
+  <section class="vollbild vollbild--foto" data-ton="dunkel" aria-labelledby="we-h">
+    <img class="standbild" src="assets/img/foto26-haende.webp" alt="Zwei Hände befestigen die grüne Steuerplatine in einer Löthilfe" width="2000" height="1133" loading="lazy">
+    <div class="vollbild__inhalt wrap">
+      <p class="etikett" data-zeigen>Aus unserer Werkstatt</p>
+      <h2 class="h2" id="we-h" data-zeigen>Diese Platine steuert das Licht. Wir haben sie selbst entworfen.</h2>
+      <p class="lead" data-zeigen>Sie hält den Strom der LED konstant, gibt den Takt vor und schaltet das Licht nur ein, wenn alles richtig sitzt.</p>
+      <a class="weiter" href="messbox.html#platine" data-zeigen>Platine antippen und entdecken</a>
+    </div>
+    <p class="quelle">Eigenes Foto, Dezember 2026 · Teil unserer Testreihe</p>
   </section>
 
   <!-- Vorhersage: Spektrum zum Ziehen -->
@@ -188,6 +200,12 @@
         </div>
       </div>
       <p class="quelle">Absorptionsspektrum von Methylenblau in Wasser: S. Prahl, Oregon Medical Laser Center (<a href="https://omlc.org/spectra/mb/" rel="noopener">omlc.org/spectra/mb</a>).</p>
+      <div class="frage" data-zeigen>
+        <p class="etikett">Die spannende Frage dahinter</p>
+        <h3 class="h3">Ist dem Molekül die Farbe egal?</h3>
+        <p>Blaue Lichtteilchen haben mehr Energie als rote. Trotzdem könnte am Ende nur zählen, wie viele davon das Molekül schluckt. Diese Regel stammt von 1950, und wir wollen sie am Methylenblau prüfen.</p>
+        <a class="weiter" href="wissen.html#kasha">Selbst ausprobieren</a>
+      </div>
       <a class="weiter" href="vorhersage.html" data-zeigen>So rechnet unser Modell</a>
     </div>
   </section>
@@ -242,6 +260,11 @@
         <div class="person" data-zeigen style="--v: 100ms"><b>Maximilian Kraus</b><p>Informatik, Vorhersagemodell und Design</p></div>
         <div class="person" data-zeigen style="--v: 200ms"><b>Helena Wieser</b><p>Medizin, Dokumentation und Quellen</p></div>
       </div>
+      <div class="teamfotos" data-zeigen>
+        <figure class="medium"><img src="assets/img/foto26-loeten.webp" alt="Ein Teammitglied lötet Bauteile auf die Steuerplatine" width="1200" height="1540" loading="lazy"><figcaption>Von Hand gelötet</figcaption></figure>
+        <figure class="medium"><img src="assets/img/foto26-stolz.webp" alt="Ein Teammitglied hält die fertig bestückte Steuerplatine" width="1200" height="1496" loading="lazy"><figcaption>Fertig bestückt</figcaption></figure>
+        <figure class="medium"><img src="assets/img/foto26-kammer.webp" alt="Ein Teammitglied verschraubt eine Kammer aus Aluminium" width="1600" height="1067" loading="lazy" style="object-position: 58% 50%"><figcaption>Verschraubt für die Testreihe</figcaption></figure>
+      </div>
       <p class="betreuung" data-zeigen>Betreut von Stefanie Gerrer</p>
       <a class="weiter" href="team.html" data-zeigen>Projektstand und Fragen</a>
     </div>
@@ -274,12 +297,12 @@
         </ul>
       </div>
     </div>
-    <p class="fuss__nachweis">Bildnachweis: Intro-Film eigenes 3D-Modell (Blender; Licht und Holz von Poly Haven, CC0). Videos von Pexels (freie Lizenz): Ruslan Sikunov, Jill Burrow, Borja Lopez, Giant Asparagus. Fotos der Foto-Blue-Bottle: eigene Aufnahmen 2025. Grätzel-Zelle: S. Spohner, D. Scherr (gemeinfrei); photodynamische Therapie: J. Crawford, National Cancer Institute (gemeinfrei).</p>
+    <p class="fuss__nachweis">Bildnachweis: Intro-Film eigenes 3D-Modell (Blender; Licht und Holz von Poly Haven, CC0). Videos von Pexels (freie Lizenz): Ruslan Sikunov, Jill Burrow, Giant Asparagus. Fotos der Foto-Blue-Bottle: eigene Aufnahmen 2025; Platine, Druckteile und Werkstatt: eigene Aufnahmen 2026. Grätzel-Zelle: S. Spohner, D. Scherr (gemeinfrei); photodynamische Therapie: J. Crawford, National Cancer Institute (gemeinfrei).</p>
   </div>
 </footer>
 
 <script src="assets/data/methylenblau.js?v=6.0"></script>
-<script src="assets/js/uebergaenge.js?v=6.1"></script>
-<script src="assets/js/v6.js?v=6.1"></script>
+<script src="assets/js/uebergaenge.js?v=6.2"></script>
+<script src="assets/js/v6.js?v=6.2"></script>
 </body>
 </html>
