@@ -6,7 +6,8 @@
    Beschriftungen zeigen auf echte Bauteile – in der Explosionsansicht sinkt der Boden mit ab, damit nichts
    darin verschwindet.
    Direkt verlinkbar: messbox.html#station-5 öffnet Station 5 (praktisch für einen QR-Code an der Box).
-   Modell: assets/data/messbox-data.js (erzeugt von _werkzeuge/build_model.py aus dem Gesamtmodell v4.1). */
+   Modell: assets/data/messbox-heute.js (erzeugt von _werkzeuge/messbox3d/packen.py aus dem Fusion-Export der
+   Messbox 13.10.26, Stand 25.12.2026), gelesen von mbmodell.js. Koordinaten wie in Fusion: x, y nach vorne, z oben, mm. */
 (function () {
   "use strict";
 
@@ -199,8 +200,9 @@
   // Bei sehr langsamem Netz erscheint nach 20 s erst die Textfassung – kommt das Modell danach doch noch an,
   // wird automatisch auf 3D umgeschaltet.
   const slow = setTimeout(() => goStatic("das Laden dauert sehr lange"), 20000);
+  const VER = (/[?&]v=([\w.]+)/.exec((document.querySelector('script[src*="messbox.js"]') || {}).src || "") || [0, "1"])[1];
   const THREE_SRC = window.APG_THREE_SRC || "assets/vendor/three.min.js";
-  Promise.all([window.THREE ? Promise.resolve() : loadScript(THREE_SRC), loadScript("assets/data/messbox-data.js")])
+  Promise.all([window.THREE ? Promise.resolve() : loadScript(THREE_SRC), loadScript("assets/js/mbmodell.js?v=" + VER), loadScript("assets/data/messbox-heute.js")])
     .then(() => {
       clearTimeout(slow);
       section.classList.remove("is-static");
@@ -211,10 +213,12 @@
   // ── Szene ──
   function init() {
     const THREE = window.THREE;
-    const D = window.MESSBOX_DATA;
-    if (!THREE || !D || !window.MESSBOX_BIN) throw new Error("Daten fehlen");
+    const MB = window.MBModell;
+    const D = window.MB_MODELLE && window.MB_MODELLE.heute;
+    if (!THREE || !MB || !D) throw new Error("Daten fehlen");
 
-    const SX = -42; // optische Achse (Küvette / LED-Kopf)
+    const SX = -33.1, SY = -17.6; // optische Achse: Küvette, Acrylstab und LED stehen genau übereinander
+    const TY = 56;                // Zwillingsküvette steht davor
     const small = () => window.innerWidth < 1000;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -231,8 +235,12 @@
     scene.fog = new THREE.Fog(NIGHT.fog, NIGHT.near, NIGHT.far);
     const camera = new THREE.PerspectiveCamera(30, 1, 20, 9000);
     camera.up.set(0, 0, 1);
-    const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 400); // schneidet y > Wert weg
-    const CLIP = [cutPlane];
+    const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 400); // schneidet vorne weg (y > Wert)
+    const cutSide = new THREE.Plane(new THREE.Vector3(1, 0, 0), 400);   // schneidet seitlich weg (x < −Wert)
+    const CLIP = [cutPlane, cutSide];
+    // Der Lichtkopf wird etwas tiefer geschnitten (durch die Mitte), damit man den Acrylstab darin sieht
+    const headPlane = cutPlane.clone(), headSide = cutSide.clone();
+    const CLIP_KOPF = [headPlane, headSide];
 
     // Licht
     const hemi = new THREE.HemisphereLight(NIGHT.hemiSky, NIGHT.hemiGround, NIGHT.hemi);
@@ -251,11 +259,11 @@
     const rim = new THREE.DirectionalLight(0xc9d3e6, NIGHT.rim);
     rim.position.set(-520, -420, 300);
     scene.add(rim);
-    const ledLight = new THREE.PointLight(0xff2a1f, 0, 170, 2);
-    ledLight.position.set(SX, 0, 62);
+    const ledLight = new THREE.PointLight(0xff2a1f, 0, 190, 2);
+    ledLight.position.set(SX, SY + 4, 62);
     scene.add(ledLight);
     const liquidLight = new THREE.PointLight(0x2e6bff, 0.9, 150, 2);
-    liquidLight.position.set(SX, 14, 30);
+    liquidLight.position.set(SX, SY + 14, 30);
     scene.add(liquidLight);
 
     const FLOOR_Z = -50.8;
@@ -272,142 +280,64 @@
     grid.material.color.setHex(NIGHT.grid);
     scene.add(grid);
 
-    function envCube() {
-      const faces = [];
-      for (let f = 0; f < 6; f++) {
-        const c = document.createElement("canvas");
-        c.width = c.height = 64;
-        const g = c.getContext("2d");
-        const lg = g.createLinearGradient(0, 0, 0, 64);
-        lg.addColorStop(0, "#dfe8ff");
-        lg.addColorStop(1, "#0f1626");
-        g.fillStyle = f === 4 ? "#eef3ff" : f === 5 ? "#0a0f1a" : lg;
-        g.fillRect(0, 0, 64, 64);
-        faces.push(c);
-      }
-      const t = new THREE.CubeTexture(faces);
-      t.needsUpdate = true;
-      return t;
-    }
-    const ENV = envCube();
-
-    // Modelldaten: Int16-Eckpunkte (0,01 mm) + Int8-Normalen
-    const raw = atob(window.MESSBOX_BIN);
-    const bytes = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    const POS = new Int16Array(bytes.buffer, 0, D.tris * 9);
-    const NOR = new Int8Array(bytes.buffer, D.tris * 18, D.tris * 3);
-    const SC = 1 / D.scale;
-    function partGeometry(p) {
-      const n = p.count;
-      const pos = new Float32Array(n * 9);
-      const nor = new Float32Array(n * 9);
-      for (let i = 0; i < n; i++) {
-        const t = p.first + i;
-        const nx = NOR[t * 3] / 127, ny = NOR[t * 3 + 1] / 127, nz = NOR[t * 3 + 2] / 127;
-        for (let v = 0; v < 3; v++) {
-          const j = i * 9 + v * 3;
-          pos[j] = POS[t * 9 + v * 3] * SC;
-          pos[j + 1] = POS[t * 9 + v * 3 + 1] * SC;
-          pos[j + 2] = POS[t * 9 + v * 3 + 2] * SC;
-          nor[j] = nx; nor[j + 1] = ny; nor[j + 2] = nz;
-        }
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
-      return g;
-    }
+    const ENV = MB.himmel(THREE);
     function mat(color, shin, specAmt, extra) {
       const spec = new THREE.Color(0xffffff).multiplyScalar(specAmt);
-      return new THREE.MeshPhongMaterial(Object.assign({ color, specular: spec, shininess: shin, side: THREE.DoubleSide, clippingPlanes: CLIP }, extra || {}));
+      return new THREE.MeshPhongMaterial(Object.assign({ color, specular: spec, shininess: shin, clippingPlanes: CLIP, clipShadows: true }, extra || {}));
     }
-    // etwas heller als das echte schwarze PLA, damit die Form auf dunklem Grund gut lesbar bleibt
-    const PLA = { box: 0x3c3f46, wand: 0x44474f, deckel: 0x3f4249, optik: 0x4c5058, kopf: 0x575b64, geraet: 0x4c5058, elek: 0x3c3f46 };   // v6: schwarzes PLA, etwas aufgehellt
-    const edgeMats = [], cables = [], objs = [], NAMED = {};
+    const metal = (c, refl) => mat(c, 60, 0.45, { envMap: ENV, reflectivity: refl || 0.3, combine: THREE.MixOperation });
+    const glass = (c, o) => mat(c, 120, 0.9, { side: THREE.DoubleSide, transparent: true, opacity: o, depthWrite: false, envMap: ENV, reflectivity: 0.35, combine: THREE.MixOperation });
+    const liquidMat = mat(0x1747b8, 90, 0.5, { transparent: true, opacity: 0.94, emissive: 0x2a63ff, emissiveIntensity: 0.4 });
+    const twinMat = mat(0x1747b8, 90, 0.5, { transparent: true, opacity: 0.94, emissive: 0x2a63ff, emissiveIntensity: 0.32 });
+    const cables = [], objs = [], caps = [], NAMED = {};
     function add(obj, id, grp, shadow) {
       obj.castShadow = shadow !== false;
-      obj.receiveShadow = true;
+      obj.receiveShadow = shadow !== false;
       scene.add(obj);
       objs.push({ obj, base: obj.position.clone(), id, grp });
       return obj;
     }
+    const METALL = /^(A0|K06|K13|K17|K19|K20|K32b|K32c|K37|K56|K57|N0[24])/;
+    const GLAS = { K02: [0xe8f0ff, 0.2], K04: [0xe8f0ff, 0.2], K09: [0xe8f0ff, 0.3], K08: [0xfff1ec, 0.3] };
+    const C0 = new THREE.Color();
     D.teile.forEach((t) => {
-      const geo = partGeometry(t);
-      const isModule = t.id.indexOf("p10") === 0;
-      const pm = mat(isModule ? 0x6a7383 : PLA[t.grp] || 0x535b68, 26, 0.18, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-      // Berührende Teile teilen Ebenen: jede Fläche 0,08 mm nach innen – kein Flimmern.
-      const gp = geo.attributes.position.array;
-      const od = geo.attributes.normal.array.map((v) => -v);
-      (t.thin || []).forEach(([tri, ax, dir]) => {
-        for (let v = 0; v < 3; v++) for (let c = 0; c < 3; c++) od[tri * 9 + v * 3 + c] = c === ax ? dir : 0;
-      });
-      for (let k = 0; k < gp.length; k++) gp[k] += od[k] * 0.08;
-      const mesh = new THREE.Mesh(geo, pm);
-      mesh.position.set(t.pos[0], t.pos[1], t.pos[2]);
-      if (t.rot) mesh.rotation.z = (t.rot * Math.PI) / 180;
-      const bg = geo.clone();
-      const bp = bg.attributes.position.array;
-      for (let k = 0; k < bp.length; k++) bp[k] += od[k] * 0.3;
-      mesh.add(new THREE.Mesh(bg, pm));
-      const em = new THREE.LineBasicMaterial({ color: 0x7fa2ff, transparent: true, opacity: 0, clippingPlanes: CLIP });
-      edgeMats.push(em);
-      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 35), em));
-      add(mesh, t.id, t.grp);
+      const geo = MB.geometrie(THREE, D, t);
+      const alu = METALL.test(t.id) && t.id !== "A06";
+      let m;
+      if (t.id === "K03") m = liquidMat;
+      else if (t.id === "K05") m = twinMat;
+      else if (GLAS[t.id]) m = glass(GLAS[t.id][0], GLAS[t.id][1]);
+      else if (t.id === "K12") m = mat(0xf2f4f7, 40, 0.3, { emissive: 0xff2a1f, emissiveIntensity: 0.1 });
+      else {
+        C0.set(t.c);
+        const hell = (C0.r + C0.g + C0.b) / 3;
+        if (hell < 0.2 && !/^K5[0-3]|^K61|^A05/.test(t.id)) C0.lerp(new THREE.Color(0x8a909c), 0.16); // Schwarz etwas aufhellen, damit die Form lesbar bleibt
+        else if (hell > 0.6) C0.multiplyScalar(0.66); // Alu und helles PLA nicht überstrahlen
+        if (/^K4[123]$/.test(t.id)) C0.set(0x4a4d54);
+        m = alu ? metal(C0.getHex(), /^A0[1-4]/.test(t.id) ? 0.22 : 0.34) : mat(C0.getHex(), 24, 0.16);
+      }
+      const fest = !m.transparent;
+      const kopf = fest && (t.g === "kopf" || t.g === "modul") && t.id !== "K12";
+      if (kopf) m.clippingPlanes = CLIP_KOPF;
+      const mesh = new THREE.Mesh(geo, m);
+      if (fest) {
+        // Schnittflächen: Innenseiten in einer ruhigen Farbe zeichnen, dann wirken aufgeschnittene Teile massiv
+        C0.copy(m.color).lerp(new THREE.Color(0xffffff), alu ? 0 : 0.1).multiplyScalar(alu ? 0.72 : 0.85);
+        const cap = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: C0.getHex(), side: THREE.BackSide, clippingPlanes: kopf ? CLIP_KOPF : CLIP }));
+        mesh.add(cap);
+        caps.push(cap);
+      }
+      add(mesh, t.id, t.g, fest);
+      if (t.id === "W13") cables.push({ obj: mesh, grp: t.g });
       NAMED[t.id] = mesh;
     });
-    const metal = (c) => mat(c, 70, 0.6, { envMap: ENV, reflectivity: 0.55, combine: THREE.MixOperation });
-    const ZUB_MAT = {
-      sv: () => mat(0x74849b, 30, 0.22), svslot: () => mat(0x0e121a, 4, 0.02), bme: () => mat(0x2a7a4c, 30, 0.25),
-      fuehler: () => metal(0xc9d0d8), star: () => mat(0xf2f4f7, 40, 0.3, { emissive: 0xff2a1f, emissiveIntensity: 0.1 }),
-      pad: () => mat(0x9aa0aa, 10, 0.05), hs: () => metal(0xb8c1cb), esp: () => mat(0x1d4a8a, 40, 0.3), ldd: () => mat(0x343a44, 30, 0.2),
-      mos1: () => mat(0x15181d, 30, 0.3), mos2: () => mat(0x15181d, 30, 0.3), reed: () => metal(0x9aa2ab),
-    };
-    const liquidMat = mat(0x1747b8, 90, 0.5, { transparent: true, opacity: 0.94, emissive: 0x2a63ff, emissiveIntensity: 0.4 });
-    const twinMat = mat(0x1747b8, 90, 0.5, { transparent: true, opacity: 0.94, emissive: 0x2a63ff, emissiveIntensity: 0.32 });
-    const glass = () => mat(0xe8f0ff, 120, 0.9, { transparent: true, opacity: 0.22, depthWrite: false, envMap: ENV, reflectivity: 0.4, combine: THREE.MixOperation });
-    D.zub.forEach((z) => {
-      const [id, art, , , pos, dim, grp] = z;
-      const w = dim[0] - (art === "box" ? 0.4 : 0), d = dim[1] - (art === "box" ? 0.4 : 0), h = dim[2] - (art === "box" ? 0.4 : 0);
-      let material;
-      if (id === "loes") material = liquidMat;
-      else if (id === "loes2") material = twinMat;
-      else if (art === "glas") material = glass();
-      else if (ZUB_MAT[id]) material = ZUB_MAT[id]();
-      else material = metal(0x59616c);
-      const geo = art === "box" || art === "glas" ? new THREE.BoxGeometry(w, d, h) : new THREE.CylinderGeometry(w / 2, w / 2, h, art === "rohr" ? 48 : 32);
-      const mesh = new THREE.Mesh(geo, material);
-      if (art === "zyl" || art === "rohr") mesh.rotation.x = Math.PI / 2;
-      mesh.position.set(pos[0], pos[1], pos[2] + dim[2] / 2);
-      add(mesh, id, grp, art !== "glas" && id !== "loes" && id !== "loes2");
-      NAMED[id] = mesh;
-      if (art === "rohr") {
-        for (let i = 0; i < 12; i++) {
-          const fin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, 1.6, h * 0.86), metal(0xb8c1cb));
-          fin.position.set(pos[0], pos[1], pos[2] + dim[2] / 2);
-          fin.rotation.z = (i * Math.PI) / 12;
-          add(fin, "hs", grp);
-        }
-      }
-    });
-    ["loes", "loes2"].forEach((id) => (NAMED[id].renderOrder = 1));
-    ["kuev", "kuev2"].forEach((id) => (NAMED[id].renderOrder = 2));
+    ["K03", "K05"].forEach((id) => (NAMED[id].renderOrder = 1));
+    ["K02", "K04", "K08", "K09"].forEach((id) => (NAMED[id].renderOrder = 2));
     D.kab.forEach((k) => {
-      const [id, col, r, grp, , pkt] = k;
-      const curve = new THREE.CatmullRomCurve3(pkt.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
-      cables.push(add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, pkt.length * 10), r, 10, false), mat(new THREE.Color(col).multiplyScalar(0.7), 18, 0.1)), id, grp));
-    });
-    [[-28.6, 28.6], [28.6, 28.6], [0, -30.8]].forEach(([px, py]) => {
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 6, 18), mat(0x18a07c, 50, 0.4, { emissive: 0x0f6e56, emissiveIntensity: 0.5 }));
-      c.rotation.x = Math.PI / 2;
-      c.position.set(SX + px, py, 47);
-      add(c, "pin", "optik");
-    });
-    [-1, 1].forEach((sy) => {
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 20, 20), metal(0x8a96a6));
-      c.rotation.x = Math.PI / 2;
-      c.position.set(SX, sy * 40, 56);
-      add(c, "guide", "kopf");
+      C0.set(k.c);
+      if ((C0.r + C0.g + C0.b) / 3 < 0.2) C0.lerp(new THREE.Color(0x8a909c), 0.14);
+      const mesh = add(new THREE.Mesh(MB.schlauch(THREE, k), mat(C0.getHex(), 30, 0.2, { side: THREE.DoubleSide })), k.id, k.g);
+      if (k.g !== "kopf") cables.push({ obj: mesh, grp: k.g });
     });
 
     // Lichteffekte
@@ -425,16 +355,16 @@
     const DOT = radialTexture([[0, "rgba(255,255,255,1)"], [0.35, "rgba(255,255,255,0.9)"], [0.6, "rgba(255,255,255,0.2)"], [1, "rgba(255,255,255,0)"]]);
     const additive = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const fx = (mm) => { mm.renderOrder = 3; scene.add(mm); return mm; };
-    const beamCore = fx(new THREE.Mesh(new THREE.BoxGeometry(4.5, 4.5, 33), additive(0xff2a1f, 0)));
-    beamCore.position.set(SX, 0, 71.5);
-    const beamSoft = fx(new THREE.Mesh(new THREE.BoxGeometry(11, 11, 33), additive(0xff2a1f, 0)));
-    beamSoft.position.set(SX, 0, 71.5);
-    const beamFan = fx(new THREE.Mesh(new THREE.CylinderGeometry(5, 9, 16, 32, 1, true), additive(0xff2a1f, 0)));
+    const beamCore = fx(new THREE.Mesh(new THREE.BoxGeometry(5, 5, 101), additive(0xff2a1f, 0)));
+    beamCore.position.set(SX, SY, 109.6); // Licht läuft im Acrylstab nach unten
+    const beamSoft = fx(new THREE.Mesh(new THREE.BoxGeometry(9.8, 9.8, 100.6), additive(0xff2a1f, 0)));
+    beamSoft.position.set(SX, SY, 109.6);
+    const beamFan = fx(new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 14.4, 32, 1, true), additive(0xff2a1f, 0)));
     beamFan.rotation.x = Math.PI / 2;
-    beamFan.position.set(SX, 0, 49);
-    const beamIn = fx(new THREE.Mesh(new THREE.CylinderGeometry(4.5, 3.2, 38, 24, 1, true), additive(0xff2a1f, 0)));
+    beamFan.position.set(SX, SY, 52);
+    const beamIn = fx(new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4, 34, 24, 1, true), additive(0xff2a1f, 0)));
     beamIn.rotation.x = Math.PI / 2;
-    beamIn.position.set(SX, 0, 30);
+    beamIn.position.set(SX, SY, 27.6);
     const sprite = (map, scale, color) => {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }));
       s.scale.set(scale, scale, 1);
@@ -443,13 +373,13 @@
       return s;
     };
     const glowStar = sprite(GLOW, 52, 0xff2a1f);
-    const glowMouth = sprite(GLOW, 40, 0xff2a1f);
-    glowMouth.position.set(SX, 0, 56);
+    const glowMouth = sprite(GLOW, 34, 0xff2a1f);
+    glowMouth.position.set(SX, SY, 58);
     const glowLiquid = sprite(GLOW, 64, 0x2a63ff);
-    glowLiquid.position.set(SX, 0, 30);
+    glowLiquid.position.set(SX, SY, 28);
     const glowTwin = sprite(GLOW, 54, 0x2a63ff);
-    glowTwin.position.set(83.5, 0, 22);
-    const SPARK_N = 90;
+    glowTwin.position.set(SX, TY, 22);
+    const SPARK_N = 120, WEG = 116; // Lichtweg von der LED bis zur Lösung
     const sparkPos = new Float32Array(SPARK_N * 3);
     const sparkCol = new Float32Array(SPARK_N * 3);
     const sparkGeo = new THREE.BufferGeometry();
@@ -460,42 +390,43 @@
     const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
     const measBeam = fx(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 66, 16), additive(0xfff1d6, 0)));
     measBeam.rotation.z = Math.PI / 2;
-    measBeam.position.set(SX, 0, 24);
+    measBeam.position.set(SX, SY, 24);
     const measSoft = fx(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 66, 16), additive(0xffe2b0, 0)));
     measSoft.rotation.z = Math.PI / 2;
-    measSoft.position.set(SX, 0, 24);
+    measSoft.position.set(SX, SY, 24);
 
     // ── Explosionsansicht ──
-    const EXG = { deckel: [0, 0, 175], kopf: [0, 0, 120], optik: [0, 0, 64], geraet: [0, 0, 0], box: [0, 0, -72], elek: [0, -125, -12], wand: [0, 0, 0], kabel: [0, 0, 0] };
-    const EXI = {
-      p4a: [0, 115, 0], p4b: [0, -105, 0], p4c1: [-112, 0, 0], p4c2: [112, 0, 0],
-      p3: [0, 0, -30], p2: [0, 100, -72], p10a: [0, 100, -72], p10b: [0, 100, -72], p10c: [0, 100, -72], p2b: [0, 60, -46],
-      kuev: [0, 0, 44], loes: [0, 0, 44], kuev2: [44, 0, 26], loes2: [44, 0, 26], fuehler: [44, 0, 26], p12: [44, 0, 26],
-      bme: [0, 48, 28], p14: [0, 48, 28], "vs-30": [0, -105, 0], vs28: [0, -105, 0], vs50: [0, -105, 0], vs75: [0, -105, 0],
+    const EXG = {
+      vorne: [0, 150, 0], hinten: [0, -70, 0], rechts: [120, 0, 0], links: [-120, 0, 0], boden: [0, 0, -26],
+      sockel: [0, 0, -78], fach: [0, 128, -78], optik: [0, 0, 34], probe: [0, 0, 74], geraet: [0, 0, 0],
+      zwilling: [0, 48, 6], klima: [0, 128, 0], elek: [0, -150, 0], rueck: [0, -225, 0], luft: [0, -96, 0],
     };
-    const FLOOR_DROP = 80; // so tief sinkt der Boden in der Explosionsansicht – die Schublade (−72) bleibt sichtbar
-    const SWAP_SET = { p10: 1, star: 1, pad: 1, hs: 1 };
+    const FLOOR_DROP = 80; // so tief sinkt der Boden in der Explosionsansicht
 
     // ── Stationen: Kamera (Blickpunkt q, Richtung, Abstand) und Zustände ──
     const KF = [
-      { p: [340, 600, 310], q: [0, -10, 30], fov: 30 },   // 0 außen
-      { p: [-330, -600, 250], q: [0, -55, 10], fov: 30 }, // 1 Elektronik
-      { p: [260, 500, 540], q: [-15, 0, 115], fov: 30 },  // 2 Deckel
-      { p: [640, 880, 560], q: [0, 10, 72], fov: 32 },    // 3 Aufbau (Explosion)
-      { p: [SX + 200, 380, 210], q: [SX, 0, 75], fov: 30 }, // 4 Lichtfarben
-      { p: [10, 310, 92], q: [10, 0, 34], fov: 30 },      // 5 Messung
-      { p: [30, 410, 155], q: [25, 0, 32], fov: 30 },     // 6 Kontrolle
-      { p: [-250, 545, 255], q: [5, 0, 42], fov: 30 },    // 7 ganze Box, aufgeschnitten
+      { p: [390, 660, 370], q: [0, -14, 58], fov: 30 },     // 0 außen
+      { p: [-300, -640, 270], q: [20, -70, 22], fov: 30 },  // 1 Elektronik
+      { p: [-330, 720, 520], q: [-15, -5, 140], fov: 32 },  // 2 Deckel
+      { p: [800, 1040, 760], q: [0, 0, 112], fov: 34 },     // 3 Aufbau (Explosion)
+      { p: [SX + 150, 470, 190], q: [SX, SY, 100], fov: 30 }, // 4 Lichtfarben
+      { p: [SX + 40, 330, 120], q: [SX + 8, SY, 42], fov: 30 }, // 5 Messung
+      { p: [-450, 95, 170], q: [SX, 17, 56], fov: 30 },     // 6 Kontrolle
+      { p: [-760, 360, 350], q: [0, -26, 66], fov: 30 },    // 7 ganze Box, aufgeschnitten
     ];
     const VAL = {
       explode: [0, 0, 0, 1, 0, 0, 0, 0],
-      elek: [0, 0.5, 0, 0, 0, 0, 0, 0],
-      lid: [0, 0, 95, 175, 520, 520, 520, 0],
-      klappe: [0, 0, 45, 0, 0, 0, 0, 0],
-      cut: [400, 400, 400, 400, 7, 7, 22, 7],
+      elek: [0, 1, 0, 0, 0, 0, 0, 0],        // Rückdeckel zur Seite
+      lid: [0, 0, 46, 84, 0, 0, 0, 0],       // Deckel
+      klappe: [0, 0, 44, 30, 0, 0, 0, 0],    // Wechselklappe über dem Deckel
+      kopf: [0, 0, 150, 192, 0, 0, 0, 0],    // Lichtkopf
+      modul: [0, 0, 0, 40, 0, 0, 0, 0],      // LED-Modul über dem Lichtkopf
+      cut: [400, 400, 400, 400, SY + 6.35, SY + 6.35, 400, 400],
+      side: [400, 400, 400, 400, 400, 400, 6.35 - SX, 6.35 - SX],
+      keyx: [320, 320, 320, 320, 320, 320, -430, -430],
       beam: [0, 0, 0, 0, 1, 1, 1, 1],
       glowL: [0, 0, 0, 0, 1, 1, 1, 1],
-      twin: [0, 0, 0, 0, 0, 1, 1, 1],
+      twin: [0, 0, 0, 0, 0, 0, 1, 1],
       dark: [0, 0, 0, 0, 1, 1, 1, 0.6], // im Inneren: Dunkelkammer
     };
     const ST = KF.map((k, i) => {
@@ -522,34 +453,43 @@
       return out;
     }
     function offsetFor(id, grp, S, ex) {
-      const v = EXI[id] || EXG[grp] || [0, 0, 0];
-      let x = v[0] * ex, y = v[1] * ex, z = v[2] * ex;
-      if (grp === "deckel") z = S.v.lid + (id === "p25" ? S.v.klappe : 0);
-      if (grp === "elek") { const e = S.v.elek; y += -110 * e; z += -6 * e; }
-      return [x, y, z];
+      const w = S.v;
+      if (grp === "deckel") return [0, 0, w.lid];
+      if (grp === "klappe") return [0, 0, w.lid + w.klappe];
+      if (grp === "kopf" || grp === "kopfkabel") return [0, 0, w.kopf];
+      if (grp === "modul") return [0, 0, w.kopf + w.modul];
+      const v = EXG[grp] || [0, 0, 0];
+      if (grp === "rueck") return [150 * w.elek, v[1] * ex - 30 * w.elek, 0];
+      return [v[0] * ex, v[1] * ex, v[2] * ex];
     }
 
     // ── Beschriftungen an echten Bauteilpositionen (Punkt liegt auf dem Bauteil) ──
     const LABELS = [
-      { st: 1, id: "esp", grp: "elek", at: [0, -92.5, -12], dx: -150, dy: 70, k: "Steuerung", t: "ESP32" },
-      { st: 1, id: "ldd", grp: "elek", at: [0, -92.5, 8], dx: 150, dy: -70, k: "Treiber", t: "LDD-350L · 350 mA" },
-      { st: 2, id: "p25", grp: "deckel", at: [-42, 0, 146], dx: -170, dy: -30, k: "Wechselklappe", t: "einzige Öffnung" },
-      { st: 2, id: "p5", grp: "deckel", at: [50, 30, 143], dx: 120, dy: 80, k: "Deckel", t: "mit Labyrinth-Lippe", desk: true },
-      { st: 3, id: "star", grp: "kopf", at: [SX, 0, 100], dx: -160, dy: -50, k: "Lichtkopf", t: "LED-Modul" },
-      { st: 3, id: "sv", grp: "geraet", at: [40, -10, 40], dx: 170, dy: 30, k: "Spektrometer", t: "SpectroVis Plus" },
-      { st: 3, id: "kuev", grp: "geraet", at: [SX, 0, 48], dx: -180, dy: 50, k: "Probe", t: "Küvette", desk: true },
-      { st: 3, id: "p24a", grp: "optik", at: [40, 41, 52], dx: 170, dy: -90, k: "Kulisse", t: "Führung für den Kopf", desk: true },
-      { st: 3, id: "p10b", grp: "box", at: [0, 0, -38], dx: -150, dy: 70, k: "Schublade", t: "3 Ersatz-LED-Module" },
-      { st: 4, id: "star", grp: "kopf", at: [SX, 0, 100], dx: 150, dy: -80, k: "LED-Modul", t: LEDS[0].txt, led: true },
-      { st: 5, id: "loes", grp: "geraet", at: [SX, 0, 40], dx: -160, dy: -80, k: "Probe", t: "Methylenblau" },
-      { st: 5, id: "meas", grp: "geraet", at: [SX + 30, 0, 24], dx: 140, dy: 80, k: "Messstrahl", t: "quer zum Licht · 90°" },
-      { st: 6, id: "loes", grp: "geraet", at: [SX, 0, 40], dx: 120, dy: -110, k: "bestrahlt", t: "bleicht aus" },
-      { st: 6, id: "loes2", grp: "geraet", at: [83.5, 0, 30], dx: -130, dy: 100, k: "Zwillingsküvette", t: "bleibt blau" },
-      { st: 6, id: "fuehler", grp: "geraet", at: [83.5, 0, 52], dx: -160, dy: -40, k: "Referenz", t: "Fühler ±0,2 °C", desk: true },
-      { st: 7, id: "star", grp: "kopf", at: [SX, 0, 96], dx: 170, dy: -70, k: "Lichtkopf", t: LEDS[0].txt, led: true },
-      { st: 7, id: "loes", grp: "geraet", at: [SX, 0, 30], dx: 190, dy: 30, k: "Probe", t: "Methylenblau" },
-      { st: 7, id: "loes2", grp: "geraet", at: [83.5, 0, 28], dx: -150, dy: -60, k: "Kontrolle", t: "Zwillingsprobe" },
-      { st: 7, id: "sv", grp: "geraet", at: [30, -10, 8], dx: -160, dy: 90, k: "Messgerät", t: "Spektrometer", desk: true },
+      { st: 1, id: "K32", grp: "elek", at: [16, -123, -23], dx: -150, dy: 80, k: "Steuerung", t: "ESP32" },
+      { st: 1, id: "K33", grp: "elek", at: [-23, -118, 46], dx: -150, dy: -60, k: "Treiber", t: "LDD-350L · 350 mA" },
+      { st: 1, id: "K19", grp: "elek", at: [-78, -150, -22], dx: -120, dy: 60, k: "Luftpumpe", t: "bringt Sauerstoff", desk: true },
+      { st: 1, id: "E02", grp: "rueck", at: [20, -159, 20], dx: 110, dy: -90, k: "Rückdeckel", t: "mit Speicherkarte", desk: true },
+      { st: 2, id: "D11", grp: "kopf", at: [SX, SY + 20, 100], dx: -150, dy: -20, k: "Lichtkopf", t: "wird herausgehoben" },
+      { st: 2, id: "D02", grp: "klappe", at: [SX - 30, 40, 145], dx: 150, dy: 10, k: "Wechselklappe", t: "hält mit Magneten" },
+      { st: 2, id: "N01", grp: "deckel", at: [104, 77, 147], dx: -110, dy: 90, k: "Rändelschraube", t: "ohne Werkzeug", desk: true },
+      { st: 3, id: "K13", grp: "modul", at: [SX, SY, 178], dx: 150, dy: -40, k: "Lichtkopf", t: "LED-Modul" },
+      { st: 3, id: "K01", grp: "geraet", at: [50, 30, 40], dx: 190, dy: -40, k: "Spektrometer", t: "SpectroVis Plus", desk: true },
+      { st: 3, id: "A04a", grp: "rechts", at: [113, 0, 90], dx: -140, dy: -90, k: "Wand", t: "Aluminium, 3 mm" },
+      { st: 3, id: "A06", grp: "deckel", at: [-90, 40, 143], dx: 150, dy: -70, k: "Deckel", t: "mit Wechselöffnung", desk: true },
+      { st: 3, id: "D17", grp: "fach", at: [0, 0, -36], dx: 170, dy: 90, k: "Schublade", t: "3 Ersatz-LED-Module" },
+      { st: 4, id: "K12", grp: "modul", at: [SX, SY, 162], dx: 170, dy: -60, k: "LED-Modul", t: LEDS[0].txt, led: true },
+      { st: 4, id: "K08", grp: "kopf", at: [SX, SY + 5, 110], dx: -150, dy: 10, k: "Acrylstab", t: "leitet das Licht" },
+      { st: 4, id: "K03", grp: "probe", at: [SX, SY + 5, 30], dx: 160, dy: 60, k: "Probe", t: "Methylenblau", desk: true },
+      { st: 5, id: "K03", grp: "probe", at: [SX, SY + 5, 38], dx: -160, dy: -70, k: "Probe", t: "Methylenblau" },
+      { st: 5, id: "meas", grp: "geraet", at: [SX + 26, SY, 24], dx: 140, dy: 80, k: "Messstrahl", t: "quer zum Licht · 90°" },
+      { st: 5, id: "D15", grp: "probe", at: [SX + 11, SY + 6, 53], dx: 150, dy: -80, k: "Schwimmende Kappe", t: "sitzt immer dicht", desk: true },
+      { st: 6, id: "K03", grp: "probe", at: [SX - 5, SY, 36], dx: 130, dy: -100, k: "bestrahlt", t: "bleicht aus" },
+      { st: 6, id: "K05", grp: "zwilling", at: [SX - 5, TY, 26], dx: -130, dy: 90, k: "Zwillingsküvette", t: "bleibt blau" },
+      { st: 6, id: "K06", grp: "zwilling", at: [SX - 2, TY, 80], dx: -140, dy: -60, k: "Fühler", t: "misst ±0,2 °C", desk: true },
+      { st: 7, id: "K12", grp: "modul", at: [SX, SY, 162], dx: 170, dy: -60, k: "Lichtkopf", t: LEDS[0].txt, led: true },
+      { st: 7, id: "K03", grp: "probe", at: [SX - 5, SY, 28], dx: 190, dy: 40, k: "Probe", t: "Methylenblau" },
+      { st: 7, id: "K05", grp: "zwilling", at: [SX - 5, TY, 24], dx: -150, dy: -50, k: "Kontrolle", t: "Zwillingsprobe" },
+      { st: 7, id: "E04", grp: "elek", at: [-39, -112, 10], dx: 130, dy: 90, k: "Elektronik", t: "sitzt außerhalb", desk: true },
     ];
     const NS = "http://www.w3.org/2000/svg";
     LABELS.forEach((L) => {
@@ -719,6 +659,12 @@
       camera.lookAt(S.q[0], S.q[1], S.q[2]);
       camera.updateMatrixWorld();
       cutPlane.constant = S.v.cut;
+      cutSide.constant = S.v.side;
+      headPlane.constant = S.v.cut - 5.6;
+      headSide.constant = S.v.side - 5.6;
+      key.position.x = S.v.keyx;
+      const offen = S.v.cut < 200 || S.v.side < 200;
+      caps.forEach((c) => (c.visible = offen));
       setDark(sio(clamp01(S.v.dark)));
 
       const ex = sio(clamp01(S.v.explode));
@@ -763,10 +709,9 @@
 
       objs.forEach((o) => {
         const off = offsetFor(o.id, o.grp, S, ex);
-        o.obj.position.set(o.base.x + off[0], o.base.y + off[1], o.base.z + off[2] + (SWAP_SET[o.id] ? lift : 0));
+        o.obj.position.set(o.base.x + off[0], o.base.y + off[1], o.base.z + off[2] + (o.grp === "modul" || o.grp === "kopfkabel" ? lift : 0));
       });
-      edgeMats.forEach((mm) => { mm.visible = ex > 0.002; mm.opacity = 0.6 * ex; });
-      cables.forEach((c) => (c.visible = ex < 0.15));
+      cables.forEach((c) => (c.obj.visible = c.grp === "kopfkabel" ? S.v.kopf < 4 : ex < 0.04));
       const shown = 1 - ex;
 
       [beamCore, beamSoft, beamFan, beamIn].forEach((mm) => mm.material.color.copy(C));
@@ -775,14 +720,15 @@
       beamFan.material.opacity = 0.2 * beam * shown;
       beamIn.material.opacity = 0.34 * beam * shown;
       glowStar.material.color.copy(C);
-      glowStar.position.set(SX, 0, 87 + lift);
+      glowStar.position.set(SX, SY + 1, 161 + lift);
       glowStar.material.opacity = 0.9 * beam;
       glowMouth.material.color.copy(C);
       glowMouth.material.opacity = 0.9 * beam * shown;
       ledLight.color.copy(C);
       ledLight.intensity = 1.7 * beam;
-      NAMED.star.material.emissive.copy(C);
-      NAMED.star.material.emissiveIntensity = 0.1 + 1.4 * beam;
+      NAMED.K12.material.emissive.copy(C);
+      NAMED.K12.material.emissiveIntensity = 0.1 + 1.4 * beam;
+      NAMED.D24.material.color.copy(C); // Farbmarke auf dem Modul
 
       // Ausbleichen in Station 7 (Kontrolle); die Zwillingsprobe bleibt blau
       const want = station === 6 ? 0.74 * sio(clamp01((st - 0.4) / 6)) : 0;
@@ -801,11 +747,11 @@
       measSoft.material.opacity = measBase * 0.25 + 0.2 * scan;
 
       for (let i = 0; i < SPARK_N; i++) {
-        const fall = (hash(i * 3) * 34 + (REDUCED ? 0 : t) * (22 + hash(i * 7) * 26)) % 34;
-        sparkPos[i * 3] = SX + (hash(i * 11) - 0.5) * 7;
-        sparkPos[i * 3 + 1] = (hash(i * 13) - 0.5) * 7;
-        sparkPos[i * 3 + 2] = 88 - fall + lift;
-        const fade = Math.min(1, fall / 5, (34 - fall) / 5);
+        const fall = (hash(i * 3) * WEG + (REDUCED ? 0 : t) * (40 + hash(i * 7) * 40)) % WEG;
+        sparkPos[i * 3] = SX + (hash(i * 11) - 0.5) * 8;
+        sparkPos[i * 3 + 1] = SY + (hash(i * 13) - 0.5) * 8;
+        sparkPos[i * 3 + 2] = 160 - fall + lift;
+        const fade = Math.min(1, fall / 8, (WEG - fall) / 8);
         sparkCol[i * 3] = sparkCol[i * 3 + 1] = sparkCol[i * 3 + 2] = fade;
       }
       sparkGeo.attributes.position.needsUpdate = true;
@@ -837,7 +783,7 @@
         }
         L.vis = true;
         const off = L.id === "meas" ? [0, 0, 0] : offsetFor(L.id, L.grp, S, ex);
-        V.set(L.at[0] + off[0], L.at[1] + off[1], L.at[2] + off[2] + (SWAP_SET[L.id] ? lift : 0)).project(camera);
+        V.set(L.at[0] + off[0], L.at[1] + off[1], L.at[2] + off[2] + (L.grp === "modul" ? lift : 0)).project(camera);
         L.x = ((V.x + 1) / 2) * W;
         L.y = ((1 - V.y) / 2) * H;
         L.lw = L.el.offsetWidth || 120;

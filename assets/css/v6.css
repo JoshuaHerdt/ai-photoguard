@@ -70,7 +70,7 @@ body.menue-offen .menue { opacity: 1; visibility: visible; }
 .menue ol { list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: var(--breite); counter-reset: m; }
 .menue li { border-top: 1px solid var(--linie-d); counter-increment: m; }
 .menue li:last-child { border-bottom: 1px solid var(--linie-d); }
-.menue a { display: flex; align-items: baseline; gap: 20px; padding: 14px 0; text-decoration: none; font-size: clamp(26px, 4.4vw, 56px);
+.menue a { display: flex; align-items: baseline; gap: 20px; padding: min(14px, 1.3vh) 0; text-decoration: none; font-size: clamp(24px, min(4.4vw, 5.2vh), 56px);
   font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
 .menue a::before { content: "0" counter(m); font-size: 13px; letter-spacing: .1em; color: var(--grau-d); font-weight: 600; min-width: 2.2em; }
 .menue a:hover { color: var(--rot); }

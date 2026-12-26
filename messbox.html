@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Die Messbox in 3D – AI-Photoguard</title>
-  <meta name="description" content="Die Messbox v4.1 von AI-Photoguard als 3D-Rundgang in acht Stationen – zum Drehen, mit Lichtfarben zum Auswählen, aus unseren echten Druckdaten." />
+  <meta name="description" content="Die aktuelle Messbox von AI-Photoguard als 3D-Rundgang in acht Stationen – zum Drehen, mit Lichtfarben zum Auswählen, aus unseren echten Konstruktionsdaten." />
   <meta name="theme-color" content="#07080b" />
   <meta name="color-scheme" content="dark light" />
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
@@ -20,18 +20,18 @@
   <meta property="og:locale" content="de_DE" />
   <meta property="og:site_name" content="AI-Photoguard" />
   <meta property="og:title" content="Die Messbox in 3D – AI-Photoguard" />
-  <meta property="og:description" content="Die Messbox v4.1 von AI-Photoguard als 3D-Rundgang in acht Stationen – zum Drehen, mit Lichtfarben zum Auswählen, aus unseren echten Druckdaten." />
+  <meta property="og:description" content="Die aktuelle Messbox von AI-Photoguard als 3D-Rundgang in acht Stationen – zum Drehen, mit Lichtfarben zum Auswählen, aus unseren echten Konstruktionsdaten." />
   <meta property="og:image" content="assets/img/teilen-messbox.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/vendor/three.min.js" as="script" />
-  <link rel="preload" href="assets/data/messbox-data.js" as="script" />
-  <link rel="stylesheet" href="assets/css/site.css?v=6.2" />
-  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.2" />
-  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.2" />
-  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.2" />
+  <link rel="preload" href="assets/data/messbox-heute.js" as="script" />
+  <link rel="stylesheet" href="assets/css/site.css?v=6.3" />
+  <link rel="stylesheet" href="assets/css/bausteine.css?v=6.3" />
+  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.3" />
+  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.3" />
   <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");["pagereveal","pageswap"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(function(){});});}});});</script>
 </head>
 <body data-page="messbox" data-nolenis>
@@ -39,7 +39,7 @@
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
   <header class="site-header" data-theme="dark">
     <a class="brand" href="index.html" aria-label="AI-Photoguard – Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.4" y="5.2" width="9.2" height="16" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="8.9" y="11" width="6.2" height="8.7" rx=".9" fill="#2A63FF"/><path d="M12 .8v3.4" stroke="#FF4A3D" stroke-width="2" stroke-linecap="round"/></svg><span>AI-Photo<b>guard</b></span></a>
-    <nav class="desk-nav" aria-label="Hauptnavigation"><ul><li><a href="idee.html">Idee</a></li><li><a href="wissen.html">Wissen</a></li><li><a href="messbox.html">Messbox</a></li><li><a href="rundgang.html">Durch die Messbox</a></li><li><a href="vorhersage.html">Vorhersage</a></li><li><a href="anwendungen.html">Anwendungen</a></li><li><a href="forschungsweg.html">Forschungsweg</a></li><li><a href="team.html">Team & Stand</a></li></ul></nav>
+    <nav class="desk-nav" aria-label="Hauptnavigation"><ul><li><a href="idee.html">Idee</a></li><li><a href="wissen.html">Wissen</a></li><li><a href="messbox.html">Messbox</a></li><li><a href="rundgang.html">Durch die Messbox</a></li><li><a href="versionen.html">Vergangene Versionen</a></li><li><a href="vorhersage.html">Vorhersage</a></li><li><a href="anwendungen.html">Anwendungen</a></li><li><a href="forschungsweg.html">Forschungsweg</a></li><li><a href="team.html">Team & Stand</a></li></ul></nav>
     <button class="film-btn" type="button" data-film><i><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></i>Film ansehen</button>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn__label">Menü</span><span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span></button>
     <div class="progress" aria-hidden="true"><span></span></div>
@@ -53,10 +53,11 @@
       <li><a href="wissen.html" style="--i:1"><span class="menu__num">02</span><span class="menu__title">Wissen</span><span class="menu__time">Chemie</span></a></li>
       <li><a href="messbox.html" style="--i:2"><span class="menu__num">03</span><span class="menu__title">Messbox</span><span class="menu__time">in 3D</span></a></li>
       <li><a href="rundgang.html" style="--i:3"><span class="menu__num">★</span><span class="menu__title">Durch die Messbox</span><span class="menu__time">Test</span></a></li>
-      <li><a href="vorhersage.html" style="--i:4"><span class="menu__num">04</span><span class="menu__title">Vorhersage</span><span class="menu__time">zum Ausprobieren</span></a></li>
-      <li><a href="anwendungen.html" style="--i:5"><span class="menu__num">05</span><span class="menu__title">Anwendungen</span><span class="menu__time">Nutzen</span></a></li>
-      <li><a href="forschungsweg.html" style="--i:6"><span class="menu__num">06</span><span class="menu__title">Forschungsweg</span><span class="menu__time">seit 2025</span></a></li>
-      <li><a href="team.html" style="--i:7"><span class="menu__num">07</span><span class="menu__title">Team & Stand</span><span class="menu__time">wer & wann</span></a></li>
+      <li><a href="versionen.html" style="--i:4"><span class="menu__num">↺</span><span class="menu__title">Vergangene Versionen</span><span class="menu__time"></span></a></li>
+      <li><a href="vorhersage.html" style="--i:5"><span class="menu__num">04</span><span class="menu__title">Vorhersage</span><span class="menu__time">zum Ausprobieren</span></a></li>
+      <li><a href="anwendungen.html" style="--i:6"><span class="menu__num">05</span><span class="menu__title">Anwendungen</span><span class="menu__time">Nutzen</span></a></li>
+      <li><a href="forschungsweg.html" style="--i:7"><span class="menu__num">06</span><span class="menu__title">Forschungsweg</span><span class="menu__time">seit 2025</span></a></li>
+      <li><a href="team.html" style="--i:8"><span class="menu__num">07</span><span class="menu__title">Team & Stand</span><span class="menu__time">wer & wann</span></a></li>
     </ol>
     <div class="menu__foot"><button class="btn" type="button" data-film>Film ansehen <i><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg></i></button><span>Chemie · <a href="quellen.html">Quellen</a></span></div>
   </nav>
@@ -89,7 +90,7 @@
           <article class="mbx__panel is-on" data-step="0">
             <div class="st-head"><span class="st-num">01<small> / 08</small></span><p class="kicker">Außen</p></div>
             <h1 class="h3">Die Messbox</h1>
-            <p>Eine Dunkelkammer aus dem 3D-Drucker. Darin bestrahlen wir den Farbstoff Methylenblau mit vier Lichtfarben – und messen, wie schnell seine Farbe verschwindet.</p>
+            <p>Eine Dunkelkammer mit Wänden aus Aluminium. Darin bestrahlen wir den Farbstoff Methylenblau mit vier Lichtfarben – und messen, wie schnell seine Farbe verschwindet.</p>
             <div class="why"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><b>Warum so dicht?</b> Das Spektrometer misst so genau, dass schon ein wenig Licht von außen das Ergebnis verfälschen würde. Darum kommt kein Licht hinein, das wir nicht selbst einschalten.</span></div>
           </article>
 
@@ -103,15 +104,15 @@
           <article class="mbx__panel" data-step="2">
             <div class="st-head"><span class="st-num">03<small> / 08</small></span><p class="kicker">Deckel</p></div>
             <h2 class="h3">Nur eine einzige Öffnung</h2>
-            <p>Über eine Wechselklappe direkt über der Probe kommt man an die <button class="term" type="button" popovertarget="g-kuevette">Küvette</button>. Ihr Rand ist verwinkelt gebaut – als Labyrinth-Lippe.</p>
-            <div class="why"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><b>Licht kommt nicht um die Ecke.</b> Durch einen geraden Spalt würde es einfach hineinscheinen. Im verwinkelten Rand müsste es mehrmals abprallen und verliert dabei fast alles.</span></div>
+            <p>Durch die Wechselklappe direkt über der Probe kommt man an die <button class="term" type="button" popovertarget="g-kuevette">Küvette</button>. Kleine Magnete halten die Klappe, vier Rändelschrauben den Deckel. Werkzeug braucht man nicht.</p>
+            <div class="why"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><b>Licht kommt nicht um die Ecke.</b> Durch einen geraden Spalt würde es einfach hineinscheinen. Deshalb greift die Klappe mit einem Rand in die Öffnung: Licht müsste dort mehrmals abprallen und verliert dabei fast alles.</span></div>
           </article>
 
           <article class="mbx__panel" data-step="3">
             <div class="st-head"><span class="st-num">04<small> / 08</small></span><p class="kicker">Aufbau</p></div>
-            <h2 class="h3">25 Teile, die immer gleich sitzen</h2>
-            <p>Sockel mit Schublade für die Ersatz-LEDs, Kammer, eine Adapterplatte auf dem <button class="term" type="button" popovertarget="g-spektro">Spektrometer</button> und Schienen für den Lichtkopf. Drei Passstifte richten alles aus.</p>
-            <div class="why"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><b>0,30 mm Spiel – etwa drei Blatt Papier.</b> So sitzt nach jedem Zusammenbauen alles wieder an derselben Stelle. Wichtig, damit Messungen an verschiedenen Tagen vergleichbar bleiben.</span></div>
+            <h2 class="h3">126 Teile, jedes an seinem Platz</h2>
+            <p>Unten der Sockel mit Schublade für die drei anderen LED-Module. Darüber die Kammer mit dem <button class="term" type="button" popovertarget="g-spektro">Spektrometer</button>, einer Adapterplatte und dem Lichtkopf.</p>
+            <div class="why"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><b>Erst am Computer, dann in echt.</b> Im 3D-Modell prüfen wir, ob alle Teile zusammenpassen und nichts aneinanderstößt. So fallen Fehler auf, bevor wir etwas bauen.</span></div>
           </article>
 
           <article class="mbx__panel" data-step="4">
@@ -155,7 +156,7 @@
           <article class="mbx__panel" data-step="6">
             <div class="st-head"><span class="st-num">07<small> / 08</small></span><p class="kicker">Kontrolle</p></div>
             <h2 class="h3">Der Beweis: die Zwillingsprobe</h2>
-            <p>Verblasst die Probe wirklich durch das Licht – oder durch Wärme und Zeit? Eine gleich gefüllte Küvette steht direkt daneben und erlebt alles genauso, nur ohne Licht. Ein Fühler misst dabei ihre Temperatur.</p>
+            <p>Verblasst die Probe wirklich durch das Licht – oder durch Wärme und Zeit? Eine gleich gefüllte Küvette steht in derselben Kammer und erlebt alles genauso, nur ohne Licht. Ein Fühler misst dabei ihre Temperatur.</p>
             <div class="twin" aria-hidden="true">
               <figure><div class="twin__cuv twin__cuv--lit"></div><figcaption>bestrahlt</figcaption></figure>
               <span class="twin__eq">vs.</span>
@@ -168,7 +169,7 @@
           <article class="mbx__panel" data-step="7">
             <div class="st-head"><span class="st-num">08<small> / 08</small></span><p class="kicker">Ganze Box</p></div>
             <h2 class="h3">Alles in einer Box</h2>
-            <p>Zum Schluss noch einmal das Ganze, aufgeschnitten: Lichtkopf oben, Probe im Spektrometer, daneben der Zwilling. Zusammen liefern sie Messwerte, denen man trauen kann.</p>
+            <p>Zum Schluss noch einmal das Ganze, aufgeschnitten: Lichtkopf oben, Probe im Spektrometer, davor der Zwilling. Zusammen liefern sie Messwerte, denen man trauen kann.</p>
             <ul class="sum">
               <li style="--c: var(--blue-light)"><b>Dunkelkammer</b>kein fremdes Licht</li>
               <li style="--c: var(--l660)"><b>4 Lichtfarben</b>an genau einem Platz</li>
@@ -193,13 +194,13 @@
         <header class="sec-head sec-head--row">
           <div>
             <p class="kicker" data-reveal>Vom Modell zum Bauteil</p>
-            <h2 class="h2" id="bau-h" data-reveal>Konstruiert am Rechner, gedruckt Schicht für Schicht</h2>
+            <h2 class="h2" id="bau-h" data-reveal>Konstruiert am Rechner, gebaut aus Metall und Kunststoff</h2>
           </div>
-          <p class="lead" data-reveal>Alle Druckteile im 3D-Modell sind unsere echten Konstruktionsdaten. Bevor gedruckt wird, messen wir die geliehenen Geräte genau aus – lieber einmal richtig als dreimal neu.</p>
+          <p class="lead" data-reveal>Das 3D-Modell zeigt unsere echten Konstruktionsdaten. Die Aluminiumteile kommen aus der Werkstatt, den Rest drucken wir selbst. Vorher messen wir die geliehenen Geräte genau aus – lieber einmal richtig als dreimal neu.</p>
         </header>
         <div class="nums" data-reveal>
-          <div class="num-card"><p class="num-card__v"><span data-count="25">25</span><small>Teile</small></p><p>Selbst konstruierte Druckteile aus schwarzem PLA, zusammen etwa 860 g.</p></div>
-          <div class="num-card"><p class="num-card__v">0,30<small>mm</small></p><p>Spiel an den Passstiften – etwa drei Blatt Papier. Passungstest am 08.09.2026 bestanden.</p></div>
+          <div class="num-card"><p class="num-card__v"><span data-count="126">126</span><small>Teile</small></p><p>So viele Bauteile hat das Modell, von der Aluminiumwand bis zum kleinsten Schlauch.</p></div>
+          <div class="num-card"><p class="num-card__v"><span data-count="3">3</span><small>mm</small></p><p>So dick sind Boden und Wände aus Aluminium. Da kommt auch rotes Licht nicht durch.</p></div>
           <div class="num-card"><p class="num-card__v"><span data-count="4">4</span><small>LEDs</small></p><p>Wechselmodule à 3 W bei 660, 590, 480 und 450 nm – alle am selben Platz, mit 350 mA.</p></div>
           <div class="num-card"><p class="num-card__v"><span data-count="17">17</span><small>s Takt</small></p><p>11 Sekunden Licht, 6 Sekunden Dunkel – gemessen wird nur in der Pause.</p></div>
         </div>
@@ -219,7 +220,7 @@
           <div class="hs__bild"><img src="assets/img/foto26-platine.webp" width="1600" height="1467" alt="Grüne Steuerplatine von oben mit Mini-Computer, Steckern, Widerständen und Stromquelle" loading="lazy" /><button type="button" class="hs__p" style="left: 22%; top: 60%" data-hs="esp" aria-pressed="true" aria-label="Mini-Computer (ESP32)"><i>1</i></button><button type="button" class="hs__p" style="left: 92%; top: 23%" data-hs="ldd" aria-pressed="false" aria-label="Stromquelle (LDD-350L)"><i>2</i></button><button type="button" class="hs__p" style="left: 59.5%; top: 14%" data-hs="mos" aria-pressed="false" aria-label="Elektronische Schalter (MOSFETs)"><i>3</i></button><button type="button" class="hs__p" style="left: 36%; top: 6%" data-hs="stk" aria-pressed="false" aria-label="Steckplätze"><i>4</i></button><button type="button" class="hs__p" style="left: 77.4%; top: 61%" data-hs="reg" aria-pressed="false" aria-label="Spannungswandler"><i>5</i></button><button type="button" class="hs__p" style="left: 55.9%; top: 72%" data-hs="bz" aria-pressed="false" aria-label="Summer"><i>6</i></button></div>
           <div class="hs__texte" aria-live="polite"><div class="hs__t is-on" data-hs-t="esp"><p class="card__n">1 / 6</p><h3 class="h3">Mini-Computer (ESP32)</h3><p>Er gibt den Takt vor, schaltet das Licht und schreibt mit. Dazu braucht er keinen PC.</p></div><div class="hs__t" data-hs-t="ldd"><p class="card__n">2 / 6</p><h3 class="h3">Stromquelle (LDD-350L)</h3><p>Sie hält den Strom durch die LED konstant bei 350 mA. Ohne sie würde die Helligkeit schwanken.</p></div><div class="hs__t" data-hs-t="mos"><p class="card__n">3 / 6</p><h3 class="h3">Elektronische Schalter (MOSFETs)</h3><p>Ein Schalter für den Takt, einer als Sicherung: Die LED geht nur an, wenn der Lichtkopf richtig sitzt. Der dritte schaltet die Luftpumpe.</p></div><div class="hs__t" data-hs-t="stk"><p class="card__n">4 / 6</p><h3 class="h3">Steckplätze</h3><p>Hier kommen Bedienfeld, Speicherkarte und Temperatursensoren an. Jedes LED-Modul trägt einen eigenen Widerstand als Ausweis, so erkennt die Platine die Farbe.</p></div><div class="hs__t" data-hs-t="reg"><p class="card__n">5 / 6</p><h3 class="h3">Spannungswandler</h3><p>Er macht aus 12 Volt die 5 Volt, die der Mini-Computer braucht.</p></div><div class="hs__t" data-hs-t="bz"><p class="card__n">6 / 6</p><h3 class="h3">Summer</h3><p>Er piept, wenn etwas nicht stimmt oder das LED-Modul gewechselt werden soll.</p></div></div>
         </div>
-        <p class="credit" data-reveal>Eigenes Foto, Dezember 2026, freigestellt. Die Platine gehört zu unserer Testreihe, die offizielle Messbox ist v4.1.</p>
+        <p class="credit" data-reveal>Eigenes Foto, Dezember 2026, freigestellt. Im 3D-Modell oben findest du sie bei Station 2.</p>
       </div>
     </section>
 
@@ -227,10 +228,10 @@
       <div class="wrap">
         <header class="sec-head sec-head--row">
           <div>
-            <p class="kicker" data-reveal>Testreihe · neben der Messbox v4.1</p>
-            <h2 class="h2" id="tr-h" data-reveal>Geht es noch dunkler?</h2>
+            <p class="kicker" data-reveal>Neu in dieser Messbox</p>
+            <h2 class="h2" id="tr-h" data-reveal>Dunkler, dichter, genauer</h2>
           </div>
-          <p class="lead" data-reveal>Neben der gedruckten Messbox erproben wir Teile, die noch genauer arbeiten könnten. So sehen wir, was wirklich besser misst.</p>
+          <p class="lead" data-reveal>Diese Messbox ist nicht unsere erste. Aus jeder früheren haben wir gelernt, was noch nicht passt. <a href="versionen.html">Alle vergangenen Versionen ansehen</a></p>
         </header>
         <div class="reihe" data-reveal>
           <figure class="reihe__bild"><img src="assets/img/foto26-kammer.webp" alt="Eine Kammer aus Aluminiumplatten wird mit einem Schraubendreher verschraubt" loading="lazy" width="1600" height="1067" /></figure>
@@ -246,6 +247,7 @@
           <article class="card" data-reveal style="--d: 120ms"><p class="card__n">Sicherung</p><h3 class="h3">Licht nur, wenn alles sitzt</h3><p>Ein Magnetkontakt prüft, ob der Lichtkopf richtig aufliegt. Sonst bleibt die LED aus.</p></article>
         </div>
         <p class="credit" data-reveal>Eigene Fotos, Dezember 2026.</p>
+        <div class="btns" data-reveal><a class="btn" href="versionen.html">Vergangene Versionen <i>→</i></a></div>
       </div>
     </section>
 
@@ -256,12 +258,12 @@
             <p class="kicker" data-reveal>In Bewegung</p>
             <h2 class="h2" id="film-mb-h" data-reveal>Auseinandergenommen und eingeschaltet</h2>
           </div>
-          <p class="lead" data-reveal>Aus unserem Intro-Film, gerendert aus den echten Druckdateien: links der Zusammenbau aller Bauteile, rechts die Küvette im Zeitraffer – unter rotem Licht bleicht das Methylenblau aus.</p>
+          <p class="lead" data-reveal>Aus unserem Intro-Film. Er zeigt noch die frühere Messbox v4.1, das Messprinzip ist gleich geblieben: links der Zusammenbau, rechts die Küvette im Zeitraffer – unter rotem Licht bleicht das Methylenblau aus.</p>
         </header>
         <div class="cards cards--2">
           <figure class="card card--img" data-reveal>
             <div class="card__media" style="aspect-ratio: 16 / 9; position: relative"><video data-auto data-src-lg="assets/video/messbox-zusammenbau.mp4" poster="assets/video/messbox-zusammenbau-poster.webp" muted playsinline loop preload="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video></div>
-            <figcaption class="card__in"><p class="card__n">Zusammenbau</p><h3 class="h3">Jedes Teil an seinem Platz</h3><p>Sockel mit Schublade, Kammer, Adapterplatte auf dem Spektrometer, Schienen für den Lichtkopf.</p></figcaption>
+            <figcaption class="card__in"><p class="card__n">Zusammenbau · Messbox v4.1</p><h3 class="h3">Jedes Teil an seinem Platz</h3><p>Sockel mit Schublade, Kammer, Adapterplatte auf dem Spektrometer, Schienen für den Lichtkopf.</p></figcaption>
           </figure>
           <figure class="card card--img" data-reveal style="--d: 80ms">
             <div class="card__media" style="aspect-ratio: 16 / 9; position: relative"><video data-auto data-src-lg="assets/video/kuevette-bleicht.mp4" poster="assets/video/kuevette-bleicht-poster.webp" muted playsinline loop preload="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video></div>
@@ -275,12 +277,12 @@
       <div class="wrap">
         <header class="sec-head">
           <p class="kicker" data-reveal>Technische Daten</p>
-          <h2 class="h2" id="daten-h" data-reveal>Messbox v4.1</h2>
+          <h2 class="h2" id="daten-h" data-reveal>Die Messbox in Zahlen</h2>
           <p class="lead" data-reveal>Geräte und Kabel sind im 3D-Modell vereinfacht dargestellt. Die Vernier-Geräte sind geliehen und werden nicht verändert.</p>
         </header>
         <dl class="specs" data-reveal>
-          <div><dt>Innenmaß</dt><dd>190 × 135 × 140 mm</dd></div>
-          <div><dt>Druckteile</dt><dd>25 Teile, zusammen ca. 860 g</dd></div>
+          <div><dt>Innenmaß</dt><dd>220 × 165 × 140 mm</dd></div>
+          <div><dt>Kammer</dt><dd>Boden und Wände aus 3 mm Aluminium, innen dunkel ausgekleidet. Der Deckel ist vorerst gedruckt.</dd></div>
           <div><dt>Licht</dt><dd>4 LED-Module à 3 W: 660, 590, 480 und 450 nm</dd></div>
           <div><dt>Treiber</dt><dd>LDD-350L, 350 mA, geschaltet über MOSFET IRLZ44N</dd></div>
           <div><dt>Steuerung</dt><dd>ESP32, außerhalb der Kammer</dd></div>
@@ -288,9 +290,9 @@
           <div><dt>Geometrie</dt><dd>Licht von oben, Messung quer dazu (90°), während der Bestrahlung</dd></div>
           <div><dt>Lichttakt</dt><dd>17 s: 11 s an, 6 s aus – gemessen wird im Dunkeln</dd></div>
           <div><dt>Kontrollen</dt><dd>Zwillingsküvette mit Fühler (±0,2 °C), Klimasensor BME280</dd></div>
-          <div><dt>Passung</dt><dd>3 Passstifte Ø 4 mm, Spiel 0,30 mm – Test am 08.09.2026 bestanden</dd></div>
-          <div><dt>LED-Wechsel</dt><dd>Kopf 15 mm hoch, 75 mm zur Seite, ca. 29 s</dd></div>
-          <div><dt>Stand</dt><dd>Konstruktion v4.1 vom 21.09.2026 – jetzt im Bau</dd></div>
+          <div><dt>Lichtweg</dt><dd>LED, Acrylstab 10 × 10 mm, bewegliche Kappe, Küvette</dd></div>
+          <div><dt>Öffnung</dt><dd>66 × 98 mm, mit Magnetklappe</dd></div>
+          <div><dt>Stand</dt><dd>Konstruktion vom 13.10.2026, zuletzt geändert am 25.12.2026 – jetzt im Bau</dd></div>
         </dl>
       </div>
     </section>
@@ -354,11 +356,11 @@
     <div class="film__bar"><span>AI-Photoguard · Flug durch die Messbox · 1:30 · mit Ton</span><button class="film__x" type="button" data-film-close aria-label="Film schließen">×</button></div>
   </dialog>
 </div>
-<script src="assets/js/uebergaenge.js?v=6.2" defer></script>
+<script src="assets/js/uebergaenge.js?v=6.3" defer></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/site.js?v=6.2" defer></script>
-<script src="assets/js/messbox.js?v=6.2" defer></script>
+<script src="assets/js/site.js?v=6.3" defer></script>
+<script src="assets/js/messbox.js?v=6.3" defer></script>
 </body>
 </html>
