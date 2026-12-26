@@ -179,3 +179,6 @@ figure.foto figcaption { position: absolute; z-index: 1; left: 16px; right: 14px
 @media (max-width: 599px) { .ver__buehne, .ver__buehne--heute { aspect-ratio: 1; } .ver__daten { grid-template-columns: 1fr; } .ver__daten div { display: grid; grid-template-columns: 6.5em 1fr; } }
 @media (min-width: 900px) { .ver__in { grid-template-columns: 1.35fr 1fr; gap: clamp(40px, 5vw, 80px); } .ver--rechts .ver__in { grid-template-columns: 1fr 1.35fr; } .ver--rechts .ver__buehne { order: 2; } }
 @media (prefers-reduced-motion: reduce) { .ver-reihe__liste img { transition: none; } }
+
+/* Schmale Laptops und Tablets quer: Platz für den Knopf „Automatisch“ */
+@media (min-width: 1000px) and (max-width: 1160px) { .mbx__top .chapter-tag { display: none; } }
