@@ -57,8 +57,16 @@
 .menu-btn__icon i, .site-header[data-theme="light"] .menu-btn__icon i { width: 16px; height: 2px; border-radius: 2px; background: currentColor; }
 .menu { background: var(--night); }
 .menu__num { font-family: var(--sans); font-weight: 600; color: var(--muted); }
-.menu__title { font-weight: 600; }
-@media (min-width: 900px) { .menu__title { font-size: clamp(1.5rem, 4.2vh, 2.6rem); } .menu__list a { padding: min(12px, 1.1vh) 0; } }
+.menu { padding-top: calc(var(--header) + env(safe-area-inset-top) + 12px); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+.menu__list { gap: 0; margin: auto 0; border-top: 1px solid rgba(214, 226, 255, .1); }
+.menu__list a { padding: min(12px, 1.05vh) 0; }
+.menu__num { font-size: 13px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.menu__title { font-weight: 600; font-size: clamp(19px, min(6.6vw, 4.1vh), 42px); }
+.menu__time { font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--muted); }
+.menu__foot { margin-top: 0; padding-top: 14px; font-family: var(--sans); font-size: 14px; }
+.menu__foot .btn { font-family: var(--sans); font-size: 15px; }
+.menu-open .site-header .progress { opacity: 0; }
+@media (max-width: 640px) { .menu__time { display: none; } }
 .menu__list a:hover .menu__title { color: var(--l660); }
 
 /* Seitenkopf mit Bild/Video: Verlauf in Schwarz statt Nachtblau */
