@@ -26,9 +26,9 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/site.css?v=6.5" />
-  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.5" />
-  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.5" />
+  <link rel="stylesheet" href="assets/css/site.css?v=6.6" />
+  <link rel="stylesheet" href="assets/css/v6-unterseiten.css?v=6.6" />
+  <link rel="stylesheet" href="assets/css/uebergaenge.css?v=6.6" />
   <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");["pagereveal","pageswap"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v){[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(function(){});});}});});</script>
 </head>
 <body data-page="forschungsweg">
@@ -59,19 +59,14 @@
   </nav>
 
 <main id="inhalt">
-    <section class="page-hero page-hero--short" data-theme="dark" aria-labelledby="f-h" style="background: radial-gradient(60% 70% at 78% 40%, rgba(233, 211, 53, 0.22), transparent 60%), radial-gradient(50% 60% at 92% 75%, rgba(42, 99, 255, 0.4), transparent 65%), var(--night)">
-      <div class="chems" aria-hidden="true">
-        <span class="chem" style="--x:66%; --y:30%; --s:96px; border-color: rgba(233,211,53,.6); box-shadow: 0 0 40px rgba(233,211,53,.25) inset" data-depth="0.8">PF</span>
-        <span class="chem chem--blue" style="--x:86%; --y:42%; --s:110px" data-depth="1">EV⁺•</span>
-        <span class="chem hide-sm" style="--x:76%; --y:68%; --s:78px" data-depth="0.5">EDTA</span>
-        <span class="chem chem--red hide-sm" style="--x:56%; --y:58%; --s:62px" data-depth="0.6">hν</span>
-        <span class="chem hide-sm" style="--x:94%; --y:20%; --s:58px" data-depth="0.4">e⁻</span>
-      </div>
+    <section class="page-hero page-hero--short" data-theme="dark" aria-labelledby="f-h" style="--pos: 62% 52%">
+      <div class="hero__media"><img src="assets/img/versuch25-kopf.webp" alt="Zwei Fläschchen nebeneinander, das rechte leuchtet unter der blauen Taschenlampe" fetchpriority="high" data-parallax /></div>
       <div class="wrap hero__inner">
         <div class="crumb enter" style="--d: 100ms"><span class="num">08</span><span class="kicker">Forschungsweg · Jugend forscht 2025</span></div>
         <h1 class="h1 enter" id="f-h" style="--d: 200ms">Wie unser Projekt 2025 begann</h1>
         <p class="lead enter" style="--d: 320ms">Mit der Foto-Blue-Bottle haben wir den ersten Schritt der künstlichen Fotosynthese im Modell nachgestellt: Licht treibt ein Elektron dorthin, wo es von allein nicht hinwill. Hier zeigen wir alle unsere Versuche, auch den, der nicht geklappt hat.</p>
       </div>
+      <p class="hero__credit">Eigenes Foto · Versuch 2025</p>
     </section>
 
     <section class="sec" data-theme="dark" aria-labelledby="try-h">
@@ -148,19 +143,28 @@
               <p data-reveal>Bei weißem und blauem Licht wurde die Lösung deutlich blau, bei grünem und rotem blieb sie gelb. Auch Erhitzen bis zum Sieden änderte nichts. Die Reaktion wird also durch Licht ausgelöst, nicht durch Wärme.</p>
               <span class="exp__res" data-reveal style="--c: #4d6bff"><i></i>photochemisch, nicht thermisch</span>
             </div>
-            <div class="exp__media" data-reveal><img src="assets/img/fbb-weiss-blau.webp" alt="Fläschchen unter weißem und blauem Licht, die Lösung färbt sich blau" loading="lazy" /><img src="assets/img/fbb-gruen-rot.webp" alt="Fläschchen unter grünem und rotem Licht, die Lösung bleibt gelb" loading="lazy" /></div>
+            <div class="exp__media exp__media--2" data-reveal><figure class="exp__foto"><img src="assets/img/versuch25-weiss.webp" alt="Fläschchen unter weißem Licht, die Lösung wird blau" loading="lazy" width="1200" height="900" /><figcaption>Weiß: wird blau</figcaption></figure><figure class="exp__foto"><img src="assets/img/versuch25-blau.webp" alt="Fläschchen unter blauem Licht, die Lösung wird blau" loading="lazy" width="1200" height="900" /><figcaption>Blau: wird blau</figcaption></figure><figure class="exp__foto"><img src="assets/img/versuch25-gruen.webp" alt="Fläschchen unter grünem Licht, die Lösung bleibt gelb" loading="lazy" width="1200" height="900" /><figcaption>Grün: bleibt gelb</figcaption></figure><figure class="exp__foto"><img src="assets/img/versuch25-rot.webp" alt="Fläschchen unter rotem Licht, die Lösung bleibt gelb" loading="lazy" width="1200" height="900" /><figcaption>Rot: bleibt gelb</figcaption></figure></div>
           </article>
           <article class="exp__item">
             <div>
               <p class="exp__n" data-reveal>Versuch 3 · Konzentrationszelle</p>
               <h3 class="h3" data-reveal>Licht wird zu Spannung</h3>
               <p data-reveal>Zwei Zellen mit FBB-Lösung, eine davon unter blauem Licht. Schon nach kurzer Zeit zeigte das Voltmeter eine Spannung, die mit der Belichtungsdauer stieg.</p>
+              <p data-reveal>Hier siehst du 26 Fotos aus dieser Messung, von 29 Sekunden bis 20 Minuten. Die belichtete Lösung wird dabei immer dunkler.</p>
               <span class="exp__res" data-reveal style="--c: #2fd15a"><i></i>≈ 550 mV nach rund 5 Minuten, danach stabil</span>
               <p class="credit" data-reveal>Korrektur gegenüber dem Poster 2025 („nach etwa 20 Minuten“): Unsere Messwerte zeigen das Plateau schon nach rund 5 Minuten (546 mV bei 300 s, 550 mV bei 600 s).</p>
             </div>
             <div class="exp__media" data-reveal>
+              <div class="mr" data-mr>
+                <p class="mr__hin">Schiebe die Zeit und sieh zu, wie die Spannung steigt</p>
+                <div class="mr__bild"><img class="is-on" src="assets/img/messreihe25/01.webp" alt="Foto aus der Messreihe: Stoppuhr, Voltmeter und die beiden Fläschchen, eines unter blauem Licht" width="1200" height="750" loading="lazy" /></div>
+                <div class="mr__leiste">
+                  <button class="mr__play" type="button" aria-label="Messreihe abspielen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mr__i-play" d="M8 5v14l11-7z"/><path class="mr__i-halt" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+                  <input class="mr__regler" type="range" min="0" max="25" step="1" value="0" aria-label="Zeit seit Beginn der Belichtung" />
+                </div>
+                <dl class="mr__werte"><div><dt>Zeit unter blauem Licht</dt><dd data-mr-zeit>0:29 min</dd></div><div><dt>Spannung</dt><dd data-mr-mv>50 mV</dd></div></dl>
+              </div>
               <div style="background: #fff; border-radius: var(--radius-s); padding: 10px"><svg class="volt" viewBox="0 0 560 360" role="img" aria-labelledby="volt-t"><title id="volt-t">Unsere Messwerte 2025: Die Spannung der Konzentrationszelle unter blauem Licht steigt in rund 5 Minuten auf etwa 550 mV und bleibt dann stabil.</title><g class="volt__grid"></g><path class="volt__line" d=""/><g class="volt__dots"></g></svg></div>
-              <img src="assets/img/fbb-konzentrationszelle.webp" alt="Versuchsaufbau der Konzentrationszelle mit Voltmeter: vor, während und nach 10 Minuten Belichtung" loading="lazy" />
             </div>
           </article>
           <article class="exp__item">
@@ -170,7 +174,7 @@
               <p data-reveal>Wir haben Edelstahl, Zink, Eisen und Kupfer ohne Belichtung direkt in die Lösung getaucht. Bei den unedlen Metallen Zink und Eisen begann nach etwa drei Minuten eine Blaufärbung: Sie geben selbst Elektronen ab.</p>
               <span class="exp__res" data-reveal style="--c: #8fb0ff"><i></i>Zink und Eisen: ja · Edelstahl und Kupfer: nein</span>
             </div>
-            <div class="exp__media exp__media--2" data-reveal><img src="assets/img/fbb-metalle.webp" alt="Zwei Metallstäbe in gelber Lösung, an ihnen beginnt eine Blaufärbung" loading="lazy" style="object-fit: cover; height: 100%" /><img src="assets/img/fbb-eisenstab.webp" alt="Eisenstab, der gerade in die Foto-Blue-Bottle-Lösung getaucht wurde" loading="lazy" style="object-fit: cover; height: 100%" /></div>
+            <div class="exp__media exp__media--2" data-reveal><figure class="exp__foto"><img src="assets/img/versuch25-metall-eisen.webp" alt="Eisenstab, frisch in die gelbe Foto-Blue-Bottle-Lösung getaucht" loading="lazy" width="900" height="1200" /><figcaption>Eisenstab, frisch eingetaucht</figcaption></figure><figure class="exp__foto"><img src="assets/img/versuch25-metall-blau.webp" alt="Metallstab in gelber Lösung, an seinem unteren Ende ist die Lösung dunkelblau" loading="lazy" width="900" height="1200" /><figcaption>Blaufärbung am Metallstab</figcaption></figure></div>
           </article>
           <article class="exp__item">
             <div>
@@ -180,7 +184,7 @@
               <span class="exp__res" data-reveal style="--c: var(--l590)"><i></i>kein Stromfluss · Ursache vermutlich die Salzbrücke</span>
               <p data-reveal style="margin-top: 14px; font-size: 15.5px">Kleiner Trick: Über einen 3-Wege-Hahn ließ sich die Salzbrücke mit einer Spritze befüllen; ein Magnetrührer hielt Topf 1 trotz Abstand in Bewegung.</p>
             </div>
-            <div class="exp__media" data-reveal><img src="assets/img/zwei-topf-aufbau.webp" alt="Versuchsaufbau der Zwei-Topf-Zelle mit Lichtquelle, Topf 1, Topf 2, Salzbrücke, Magnetrührer und Messgerät" loading="lazy" /><img src="assets/img/zwei-topf-salzbruecke.webp" alt="Detailansicht der Salzbrücke mit 3-Wege-Hahn in zwei Stellungen" loading="lazy" /></div>
+            <div class="exp__media" data-reveal><img src="assets/img/versuch25-zweitopf-licht.webp" alt="Topf 1 der Zwei-Topf-Zelle unter blauem Licht, dahinter leuchtet die Wand violett" loading="lazy" width="1600" height="1067" /><img src="assets/img/zwei-topf-aufbau.webp" alt="Versuchsaufbau der Zwei-Topf-Zelle mit Lichtquelle, Topf 1, Topf 2, Salzbrücke, Magnetrührer und Messgerät" loading="lazy" /><img src="assets/img/zwei-topf-salzbruecke.webp" alt="Detailansicht der Salzbrücke mit 3-Wege-Hahn in zwei Stellungen" loading="lazy" /></div>
           </article>
         </div>
         <p class="credit" data-reveal style="margin-top: 32px">Alle Fotos und Messwerte: eigene Jugend-forscht-Arbeit und Poster 2025 <a class="ref" href="quellen.html#q17">[17]</a></p>
@@ -216,7 +220,7 @@
             <span class="next__go" aria-hidden="true">→</span>
           </span>
         </a>
-        <a class="next__back" href="anwendungen.html">← Zurück zu 05 Anwendungen</a>
+        <a class="next__back" href="anwendungen.html">← Zurück zu 07 Anwendungen</a>
       </div>
     </nav>
   </main>
@@ -242,7 +246,7 @@
           <ul><li><a href="#film" data-film>Film ansehen</a></li><li><a href="quellen.html">Quellen &amp; Bildnachweis</a></li><li><a href="quellen.html#impressum">Impressum</a></li><li><a href="quellen.html#datenschutz">Datenschutz</a></li></ul>
         </div>
       </div>
-      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 26. Dezember 2026</span></div>
+      <div class="site-footer__bottom"><span>Keine Cookies · kein Tracking · keine fremden Server</span><span>Stand: 28. Dezember 2026</span></div>
     </div>
   </footer>
 
@@ -251,10 +255,10 @@
     <div class="film__bar"><span>AI-Photoguard · Flug durch die Messbox · 1:30 · mit Ton</span><button class="film__x" type="button" data-film-close aria-label="Film schließen">×</button></div>
   </dialog>
 </div>
-<script src="assets/js/uebergaenge.js?v=6.5" defer></script>
+<script src="assets/js/uebergaenge.js?v=6.6" defer></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/site.js?v=6.5" defer></script>
+<script src="assets/js/site.js?v=6.6" defer></script>
 </body>
 </html>

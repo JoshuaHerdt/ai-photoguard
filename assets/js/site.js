@@ -505,6 +505,40 @@
       const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); line.style.transition = "stroke-dashoffset 2.4s cubic-bezier(.19,1,.22,1)"; line.style.strokeDashoffset = 0; dots.style.transition = "opacity 1s ease 1.4s"; dots.style.opacity = 1; } }, { threshold: 0.4 });
       io.observe(volt);
     }
+
+    // ── Messreihe zum Schieben: 26 echte Fotos, der rote Punkt im Diagramm wandert mit ──
+    const mr = $("[data-mr]");
+    if (mr) {
+      const WERTE = [[29, 50], [35, 81], [40, 105], [45, 129], [50, 150], [55, 170], [60, 188], [65, 207], [70, 225], [75, 241], [80, 257], [85, 273], [90, 287], [95, 301], [100, 315], [105, 327], [110, 338], [126, 373], [150, 414], [180, 466], [211, 509], [240, 532], [272, 542], [300, 546], [600, 550], [1200, 549]];
+      const bild = $(".mr__bild", mr), regler = $(".mr__regler", mr), play = $(".mr__play", mr), zeit = $("[data-mr-zeit]", mr), mv = $("[data-mr-mv]", mr);
+      const imgs = [$("img", bild)];
+      const punkt = mk("circle", { r: 9, class: "volt__jetzt" }); volt.appendChild(punkt);
+      let an = 0, uhr = 0;
+      const laden = () => {
+        if (imgs.length > 1) return;
+        for (let i = 1; i < WERTE.length; i++) { const m = new Image(); m.alt = ""; m.decoding = "async"; m.onload = () => { if (i === an) sichtbar(i); }; m.src = "assets/img/messreihe25/" + String(i + 1).padStart(2, "0") + ".webp"; imgs.push(m); bild.appendChild(m); }
+      };
+      const sichtbar = (i) => { const m = imgs[i]; if (m && m.complete && m.naturalWidth) imgs.forEach((x) => x.classList.toggle("is-on", x === m)); };
+      const zeigen = (i) => {
+        an = i;
+        const [t, u] = WERTE[i], z = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0") + " min";
+        regler.value = i; regler.style.setProperty("--p", (i / (WERTE.length - 1) * 100).toFixed(1) + "%");
+        regler.setAttribute("aria-valuetext", z + ", " + u + " Millivolt");
+        zeit.textContent = z; mv.textContent = u + " mV";
+        punkt.setAttribute("cx", xs(t).toFixed(1)); punkt.setAttribute("cy", ys(u).toFixed(1));
+        sichtbar(i);
+      };
+      const halt = () => { clearInterval(uhr); uhr = 0; play.classList.remove("is-an"); play.setAttribute("aria-label", "Messreihe abspielen"); };
+      regler.addEventListener("input", () => { laden(); halt(); zeigen(+regler.value); });
+      play.addEventListener("click", () => {
+        if (uhr) { halt(); return; }
+        laden(); if (an >= WERTE.length - 1) zeigen(0);
+        play.classList.add("is-an"); play.setAttribute("aria-label", "Messreihe anhalten");
+        uhr = setInterval(() => { const n = an + 1; if (n >= WERTE.length) { halt(); return; } if (imgs[n].complete) zeigen(n); }, 320);
+      });
+      zeigen(0);
+      if ("IntersectionObserver" in window) { const nah = new IntersectionObserver((es) => { if (es[0].isIntersecting) { nah.disconnect(); laden(); } }, { rootMargin: "500px" }); nah.observe(mr); } else laden();
+    }
   }
 
   // ── Foto-Blue-Bottle zum Ausprobieren (Beobachtungen aus der Arbeit 2025) ──
