@@ -73,8 +73,10 @@
 .mbx__panels { display: grid; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .mbx__panels.is-more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); }
 
-.mbx__panel { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.18s ease, transform 0.3s var(--ease), visibility 0s linear 0.18s; }
-.mbx__panel.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.5s ease 0.18s, transform 0.8s var(--ease) 0.18s, visibility 0s; }
+/* Nur der Text der aktuellen Station zählt: So ist das Feld nie größer als nötig und das Modell bekommt den Rest */
+.mbx__panel { display: none; grid-area: 1 / 1; }
+.mbx__panel.is-on { display: block; animation: panel-in 0.6s var(--ease) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
 .st-head { display: flex; align-items: baseline; gap: 12px; }
 .st-num { font-weight: 200; font-size: 2.3rem; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
 .st-num small { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.1em; color: var(--muted); }
@@ -185,9 +187,9 @@
 .mbx.is-static .mbx__top { position: static; margin-bottom: 16px; }
 .mbx.is-static .mbx__ui { position: static; width: auto; max-height: none; margin: 0 var(--gutter); padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .mbx.is-static .mbx__panels { gap: 12px; overflow: visible; }
-.mbx.is-static .mbx__panel { grid-area: auto; opacity: 1; visibility: visible; transform: none; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.mbx.is-static .mbx__panel { display: block; grid-area: auto; opacity: 1; visibility: visible; transform: none; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .no-js .mbx { height: auto; padding: calc(var(--header) + 32px) 0 32px; }
-.no-js .mbx__panel { grid-area: auto; opacity: 1; visibility: visible; transform: none; margin-bottom: 16px; }
+.no-js .mbx__panel { display: block; grid-area: auto; opacity: 1; visibility: visible; transform: none; margin-bottom: 16px; }
 .no-js .mbx__canvas, .no-js .mbx__ctrl, .no-js .mbx__loading, .no-js .mbx__hint, .no-js .mbx__play, .no-js .mbx__bg { display: none; }
 .no-js .mbx__ui, .no-js .mbx__top { position: static; max-height: none; }
 
@@ -486,8 +488,8 @@
   .mbx__fold { position: absolute; z-index: 2; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 11px; border: 1px solid rgba(226, 234, 248, 0.2); border-radius: 999px; background: rgba(7, 11, 21, 0.7); color: #c6cfdd; font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
   .mbx__fold svg { width: 11px; height: 11px; transition: transform 0.3s var(--ease); }
   .mbx.is-folded .mbx__fold svg { transform: rotate(180deg); }
-  .mbx.is-folded .mbx__panel > :not(.st-head):not(.h3):not(.ledsel) { display: none; }
-  .mbx.is-folded .mbx__panel .h3 { font-size: 1.02rem; }
+  /* Kurzfassung: Überschrift, Haupttext und alles zum Mitmachen; Zusatzwissen kommt mit „Mehr Text“ */
+  .mbx.is-folded .mbx__panel > :is(.why, .ledinfo, .twin, .sum), .mbx.is-folded .scope { display: none; }
   .st-head { padding-right: 118px; }
 }
 
@@ -540,3 +542,78 @@
 .mbx__btn, .mbx__play, .mbx__stations button, .lab__presets button, .ledsel button { border-radius: 999px; }
 .pv__tabs button { border-radius: 10px; }
 .mbx__ui, .lab__fig, .calc, .spec, .compare__card, .led, .mol__stage, .pv__stage, .cycle, .acc { border-radius: var(--radius); }
+
+/* ---------- Messbox auf jedem Bildschirm (v6.7) ----------
+   Quer = Textfeld links, Modell rechts. Hochkant = Textfeld unten, Modell darüber. Entscheidend ist die Form des Fensters,
+   nicht nur seine Breite. Den Bildausschnitt und die Plätze der Schilder berechnet messbox.js aus der freien Fläche. */
+.mbx__play, .mbx__stations { background: rgba(10, 11, 14, 0.78); }
+@media (min-width: 700px) and (max-width: 999px) and (min-height: 521px) and (min-aspect-ratio: 11/10) {
+  .mbx__ui { left: 20px; right: auto; transform: none; bottom: 20px; width: clamp(300px, 38vw, 380px); max-height: calc(100% - var(--header) - 84px); padding: 20px 20px 12px; }
+  .mbx__panel > p:not(.kicker) { font-size: 15px; }
+  .mbx__fold { display: none; }
+  .st-head { padding-right: 0; }
+  .mbx.is-folded .mbx__panel > :is(.why, .ledinfo, .twin, .sum) { display: grid; }
+  .mbx.is-folded .scope { display: block; }
+  .mbx__dots { gap: 2px; }
+  .mbx__btn { padding: 0 14px; letter-spacing: 0.1em; }
+  .mbx__poster { left: calc(clamp(300px, 38vw, 380px) + 40px); right: 20px; width: auto; top: calc(var(--header) + 70px); bottom: 30px; height: auto; }
+  .mbx__loading { left: 70%; bottom: 40px; }
+}
+@media (min-width: 1000px) and (max-aspect-ratio: 11/10) {
+  .mbx__ui { left: 50%; right: auto; bottom: 32px; width: min(760px, calc(100% - 64px)); max-height: 48%; transform: translateX(-50%); }
+  .mbx__poster { left: 0; right: 0; width: 100%; top: calc(var(--header) + 90px); bottom: auto; height: 46%; }
+  .mbx__loading { left: 50%; bottom: calc(50% + 8px); }
+}
+/* Niedrige Fenster mit Textfeld links: etwas kompakter, damit der ganze Text ohne Scrollen passt */
+@media (min-width: 700px) and (min-height: 521px) and (max-height: 760px) and (min-aspect-ratio: 11/10) {
+  .mbx__panel > p:not(.kicker) { font-size: 14.5px; line-height: 1.5; margin-top: 6px; }
+  .mbx__panel h1.h3 { font-size: 1.6rem; }
+  .mbx__panel .h3 { font-size: 1.15rem; margin-top: 6px; }
+  .st-num { font-size: 1.9rem; }
+  .why { font-size: 13px; line-height: 1.45; margin-top: 10px; padding-top: 10px; }
+  .takt__legend { display: none; }
+  .scope { padding: 6px 8px 4px; margin-top: 8px; }
+  .scope svg { height: 46px; }
+  .ledsel { margin-top: 10px; }
+  .ledsel button { min-height: 52px; padding: 6px 2px 5px; }
+  .ledinfo { margin-top: 10px; font-size: 13px; }
+  .twin { margin-top: 10px; gap: 6px 10px; }
+  .twin__cuv { width: 26px; height: 46px; }
+  .twin__eq { padding-bottom: 22px; font-size: 16px; }
+  .twin__res { padding: 6px 10px; font-size: 13px; }
+  .mbx__ctrl { margin-top: 10px; padding-top: 8px; }
+}
+/* Handy hochkant: kleinere Schilder und ein knapperes Textfeld, damit das Modell Platz hat */
+@media (max-width: 699px) {
+  .mb-label { padding: 5px 8px 6px; }
+  .mb-label b { font-size: 9px; letter-spacing: 0.12em; }
+  .mb-label span { font-size: 12px; }
+  .mbx__ui { padding: 12px 14px 8px; }
+  .st-num { font-size: 1.9rem; }
+  .mbx__panel .h3 { margin-top: 5px; }
+  .mbx__panel h1.h3 { font-size: 1.5rem; }
+  .mbx__panel > p:not(.kicker) { margin-top: 5px; line-height: 1.5; }
+  .ledsel button { min-height: 54px; }
+  .mbx__ctrl { margin-top: 10px; padding-top: 8px; }
+}
+/* Handy quer: Das Textfeld beginnt direkt unter der Kopfzeile, so passt mehr Text hinein */
+@media (max-width: 999px) and (orientation: landscape) and (max-height: 520px) {
+  .mbx__top .chapter-tag { visibility: hidden; }
+  .mbx__ui { top: calc(var(--header) + 4px); padding: 10px 14px 6px; }
+  .mb-label { padding: 5px 8px 6px; }
+  .mb-label b { font-size: 9px; }
+  .mb-label span { font-size: 12px; }
+  .mbx__panel > p:not(.kicker) { font-size: 14px; line-height: 1.45; margin-top: 4px; }
+  .mbx__panel .h3, .mbx__panel h1.h3 { margin-top: 3px; font-size: 1.1rem; }
+  .mbx__ctrl { margin-top: 6px; padding-top: 6px; }
+  .mbx__btn { min-height: 40px; }
+  .mbx__dots button { height: 40px; }
+  .mbx.is-folded .mbx__panel > :is(.why, .ledinfo, .twin, .sum) { display: grid; }
+  .ledsel { margin-top: 8px; }
+  .ledsel button { min-height: 44px; }
+  .ledsel small { display: none; }
+  .mbx.is-folded .scope { display: block; }
+}
+.st-num { white-space: nowrap; }
+.mbx__stations { border-radius: 999px; }
+@media (max-width: 359px) { .st-head .kicker { display: none; } }

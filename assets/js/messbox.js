@@ -87,7 +87,12 @@
   // ── Bedienung (funktioniert schon, bevor das 3D-Modell geladen ist) ──
   let api = null; // wird von init() gesetzt
   function setUI(i) {
+    // Das Textfeld ist nur so hoch wie der Text dieser Station; die Höhe gleitet beim Wechsel
+    const pb = $(".mbx__panels"), h0 = pb ? pb.offsetHeight : 0;
     panels.forEach((p, j) => p.classList.toggle("is-on", j === i));
+    const h1 = pb ? pb.offsetHeight : 0;
+    if (pb && pb.animate && !REDUCED && section.classList.contains("is-gl") && Math.abs(h1 - h0) > 2)
+      pb.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 480, easing: "cubic-bezier(0.22, 0.8, 0.24, 1)" }).onfinish = () => setTimeout(moreHint, 200);
     dots.forEach((d, j) => {
       d.classList.toggle("is-on", j === i);
       d.classList.toggle("is-past", j < i);
@@ -107,14 +112,17 @@
   }
   // Handy: Textfeld einklappen, damit das 3D-Modell mehr Platz bekommt (wird gemerkt)
   const foldBtn = $(".mbx__fold");
-  function setFold(on) {
+  function setFold(on, still) {
     section.classList.toggle("is-folded", on);
     if (foldBtn) { foldBtn.setAttribute("aria-expanded", String(!on)); foldBtn.querySelector("span").textContent = on ? "Mehr Text" : "Weniger Text"; }
-    try { localStorage.setItem("apg-mbx-fold", on ? "1" : "0"); } catch (e) { /* privat */ }
+    if (!still) try { localStorage.setItem("apg-mbx-fold", on ? "1" : "0"); } catch (e) { /* privat */ }
     if (typeof moreHint === "function") { requestAnimationFrame(moreHint); setTimeout(moreHint, 450); }
   }
   if (foldBtn) foldBtn.addEventListener("click", () => setFold(!section.classList.contains("is-folded")));
-  try { if (localStorage.getItem("apg-mbx-fold") === "1") setFold(true); } catch (e) { /* privat */ }
+  // Auf dem Handy startet das Textfeld kurz (Haupttext, ohne Zusatzwissen), damit das Modell groß genug ist
+  let foldWahl = null;
+  try { foldWahl = localStorage.getItem("apg-mbx-fold"); } catch (e) { /* privat */ }
+  if (foldWahl === "1" || (foldWahl == null && window.innerWidth < 700)) setFold(true, true);
 
   // Passt der Text nicht ganz ins Textfeld (Handy), blendet der untere Rand weich aus – Zeichen zum Weiterscrollen.
   const panelsBox = $(".mbx__panels");
@@ -405,14 +413,26 @@
 
     // ── Stationen: Kamera (Blickpunkt q, Richtung, Abstand) und Zustände ──
     const KF = [
-      { p: [390, 660, 370], q: [0, -14, 58], fov: 30 },     // 0 außen
-      { p: [-300, -640, 270], q: [20, -70, 22], fov: 30 },  // 1 Elektronik
-      { p: [-330, 720, 520], q: [-15, -5, 140], fov: 32 },  // 2 Deckel
-      { p: [800, 1040, 760], q: [0, 0, 112], fov: 34 },     // 3 Aufbau (Explosion)
-      { p: [SX + 150, 470, 190], q: [SX, SY, 100], fov: 30 }, // 4 Lichtfarben
-      { p: [SX + 40, 330, 120], q: [SX + 8, SY, 42], fov: 30 }, // 5 Messung
-      { p: [-450, 95, 170], q: [SX, 17, 56], fov: 30 },     // 6 Kontrolle
-      { p: [-760, 360, 350], q: [0, -26, 66], fov: 30 },    // 7 ganze Box, aufgeschnitten
+      { p: [390, 660, 370], q: [0, -14, 58] },     // 0 außen
+      { p: [-300, -640, 165], q: [20, -70, 22] },  // 1 Elektronik
+      { p: [-330, 720, 520], q: [-15, -5, 140] },  // 2 Deckel
+      { p: [800, 1040, 760], q: [0, 0, 112] },     // 3 Aufbau (Explosion)
+      { p: [SX + 150, 470, 190], q: [SX, SY, 100] }, // 4 Lichtfarben
+      { p: [SX + 40, 330, 120], q: [SX + 8, SY, 42] }, // 5 Messung
+      { p: [-450, 95, 170], q: [SX, 17, 56] },     // 6 Kontrolle
+      { p: [-760, 360, 350], q: [0, -26, 66] },    // 7 ganze Box, aufgeschnitten
+    ];
+    // Was an jeder Station ganz im Bild sein muss (Baugruppen g oder ein fester Quader b). Daraus berechnet
+    // applyView() den Ausschnitt, egal wie groß der Bildschirm ist.
+    const FOKUS = [
+      { alles: true },
+      { g: ["elek", "rueck", "luft"] },
+      { g: ["kopf", "klappe", "deckel"], b: [[-100, -80, 70], [100, 80, 146]] },
+      { alles: true },
+      { g: ["modul", "probe"], b: [[SX - 34, SY - 10, 4], [SX + 34, SY + 10, 182]] },
+      { b: [[SX - 62, SY - 8, 2], [SX + 62, SY + 8, 92]] },
+      { b: [[SX - 8, SY - 28, 2], [SX + 8, TY + 26, 112]] },
+      { alles: true },
     ];
     const VAL = {
       explode: [0, 0, 0, 1, 0, 0, 0, 0],
@@ -434,9 +454,9 @@
       const r = Math.hypot(v[0], v[1], v[2]);
       const vals = {};
       Object.keys(VAL).forEach((n) => (vals[n] = VAL[n][i]));
-      return { q: k.q.slice(), az: Math.atan2(v[1], v[0]), el: Math.asin(v[2] / r), r, fov: k.fov, v: vals };
+      return { q: k.q.slice(), az: Math.atan2(v[1], v[0]), el: Math.asin(v[2] / r), r, b: [0, 0, 0.3, 0.3], v: vals };
     });
-    const copyState = (S) => ({ q: S.q.slice(), az: S.az, el: S.el, r: S.r, fov: S.fov, v: Object.assign({}, S.v) });
+    const copyState = (S) => ({ q: S.q.slice(), az: S.az, el: S.el, r: S.r, b: S.b.slice(), v: Object.assign({}, S.v) });
     const angleTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
     // Direkte Überblendung A → B: Blickpunkt linear, Richtung auf dem kürzesten Bogen, Abstand logarithmisch.
     // Bei großen Schwenks fährt die Kamera kurz etwas zurück und höher – so bleibt sie immer außerhalb des Modells.
@@ -448,7 +468,8 @@
       out.az = A.az + daz * u;
       out.el = lerp(A.el, B.el, u) + 0.12 * arc * Math.min(1, Math.abs(daz) / 1.2);
       out.r = Math.exp(lerp(Math.log(A.r), Math.log(B.r), u)) * (1 + (0.04 + 0.24 * swing) * arc);
-      out.fov = lerp(A.fov, B.fov, u);
+      out.b[0] = lerp(A.b[0], B.b[0], u); out.b[1] = lerp(A.b[1], B.b[1], u);
+      out.b[2] = Math.exp(lerp(Math.log(A.b[2]), Math.log(B.b[2]), u)); out.b[3] = Math.exp(lerp(Math.log(A.b[3]), Math.log(B.b[3]), u));
       for (const n in A.v) out.v[n] = lerp(A.v[n], B.v[n], u);
       return out;
     }
@@ -465,31 +486,31 @@
 
     // ── Beschriftungen an echten Bauteilpositionen (Punkt liegt auf dem Bauteil) ──
     const LABELS = [
-      { st: 1, id: "K32", grp: "elek", at: [16, -123, -23], dx: -150, dy: 80, k: "Steuerung", t: "ESP32" },
-      { st: 1, id: "K33", grp: "elek", at: [-23, -118, 46], dx: -150, dy: -60, k: "Treiber", t: "LDD-350L · 350 mA" },
-      { st: 1, id: "K19", grp: "elek", at: [-78, -150, -22], dx: -120, dy: 60, k: "Luftpumpe", t: "bringt Sauerstoff", desk: true },
-      { st: 1, id: "E02", grp: "rueck", at: [20, -159, 20], dx: 110, dy: -90, k: "Rückdeckel", t: "mit Speicherkarte", desk: true },
-      { st: 2, id: "D11", grp: "kopf", at: [SX, SY + 20, 100], dx: -150, dy: -20, k: "Lichtkopf", t: "wird herausgehoben" },
-      { st: 2, id: "D02", grp: "klappe", at: [SX - 30, 40, 145], dx: 150, dy: 10, k: "Wechselklappe", t: "hält mit Magneten" },
-      { st: 2, id: "N01", grp: "deckel", at: [104, 77, 147], dx: -110, dy: 90, k: "Rändelschraube", t: "ohne Werkzeug", desk: true },
-      { st: 3, id: "K13", grp: "modul", at: [SX, SY, 178], dx: 150, dy: -40, k: "Lichtkopf", t: "LED-Modul" },
-      { st: 3, id: "K01", grp: "geraet", at: [50, 30, 40], dx: 190, dy: -40, k: "Spektrometer", t: "SpectroVis Plus", desk: true },
-      { st: 3, id: "A04a", grp: "rechts", at: [113, 0, 90], dx: -140, dy: -90, k: "Wand", t: "Aluminium, 3 mm" },
-      { st: 3, id: "A06", grp: "deckel", at: [-90, 40, 143], dx: 150, dy: -70, k: "Deckel", t: "mit Wechselöffnung", desk: true },
-      { st: 3, id: "D17", grp: "fach", at: [0, 0, -36], dx: 170, dy: 90, k: "Schublade", t: "3 Ersatz-LED-Module" },
-      { st: 4, id: "K12", grp: "modul", at: [SX, SY, 162], dx: 170, dy: -60, k: "LED-Modul", t: LEDS[0].txt, led: true },
-      { st: 4, id: "K08", grp: "kopf", at: [SX, SY + 5, 110], dx: -150, dy: 10, k: "Acrylstab", t: "leitet das Licht" },
-      { st: 4, id: "K03", grp: "probe", at: [SX, SY + 5, 30], dx: 160, dy: 60, k: "Probe", t: "Methylenblau", desk: true },
-      { st: 5, id: "K03", grp: "probe", at: [SX, SY + 5, 38], dx: -160, dy: -70, k: "Probe", t: "Methylenblau" },
-      { st: 5, id: "meas", grp: "geraet", at: [SX + 26, SY, 24], dx: 140, dy: 80, k: "Messstrahl", t: "quer zum Licht · 90°" },
-      { st: 5, id: "D15", grp: "probe", at: [SX + 11, SY + 6, 53], dx: 150, dy: -80, k: "Schwimmende Kappe", t: "sitzt immer dicht", desk: true },
-      { st: 6, id: "K03", grp: "probe", at: [SX - 5, SY, 36], dx: 130, dy: -100, k: "bestrahlt", t: "bleicht aus" },
-      { st: 6, id: "K05", grp: "zwilling", at: [SX - 5, TY, 26], dx: -130, dy: 90, k: "Zwillingsküvette", t: "bleibt blau" },
-      { st: 6, id: "K06", grp: "zwilling", at: [SX - 2, TY, 80], dx: -140, dy: -60, k: "Fühler", t: "misst ±0,2 °C", desk: true },
-      { st: 7, id: "K12", grp: "modul", at: [SX, SY, 162], dx: 170, dy: -60, k: "Lichtkopf", t: LEDS[0].txt, led: true },
-      { st: 7, id: "K03", grp: "probe", at: [SX - 5, SY, 28], dx: 190, dy: 40, k: "Probe", t: "Methylenblau" },
-      { st: 7, id: "K05", grp: "zwilling", at: [SX - 5, TY, 24], dx: -150, dy: -50, k: "Kontrolle", t: "Zwillingsprobe" },
-      { st: 7, id: "E04", grp: "elek", at: [-39, -112, 10], dx: 130, dy: 90, k: "Elektronik", t: "sitzt außerhalb", desk: true },
+      { st: 1, id: "K32", grp: "elek", at: [16, -123, -23], k: "Steuerung", t: "ESP32" },
+      { st: 1, id: "K33", grp: "elek", at: [-23, -118.5, 45], k: "Treiber", t: "LDD-350L · 350 mA" },
+      { st: 1, id: "K19", grp: "elek", at: [-78, -150, -22], k: "Luftpumpe", t: "bringt Sauerstoff", desk: true },
+      { st: 1, id: "E02", grp: "rueck", at: [20, -159, 20], k: "Rückdeckel", t: "mit Speicherkarte", desk: true },
+      { st: 2, id: "D11", grp: "kopf", at: [SX, SY + 20, 100], k: "Lichtkopf", t: "wird herausgehoben" },
+      { st: 2, id: "D02", grp: "klappe", at: [SX - 30, 40, 145], k: "Wechselklappe", t: "hält mit Magneten" },
+      { st: 2, id: "N01", grp: "deckel", at: [104, 77, 147], k: "Rändelschraube", t: "ohne Werkzeug", desk: true },
+      { st: 3, id: "K13", grp: "modul", at: [SX, SY, 178], k: "Lichtkopf", t: "LED-Modul" },
+      { st: 3, id: "K01", grp: "geraet", at: [50, 30, 40], k: "Spektrometer", t: "SpectroVis Plus", desk: true },
+      { st: 3, id: "A04a", grp: "rechts", at: [113, 0, 90], k: "Wand", t: "Aluminium, 3 mm" },
+      { st: 3, id: "A06", grp: "deckel", at: [-90, 40, 143], k: "Deckel", t: "mit Wechselöffnung", desk: true },
+      { st: 3, id: "D17", grp: "fach", at: [0, 0, -36], k: "Schublade", t: "3 Ersatz-LED-Module" },
+      { st: 4, id: "K12", grp: "modul", at: [SX, SY, 162], k: "LED-Modul", t: LEDS[0].txt, led: true },
+      { st: 4, id: "K08", grp: "kopf", at: [SX, SY + 5, 110], k: "Acrylstab", t: "leitet das Licht" },
+      { st: 4, id: "K03", grp: "probe", at: [SX, SY + 5, 30], k: "Probe", t: "Methylenblau", desk: true },
+      { st: 5, id: "K03", grp: "probe", at: [SX, SY + 5, 38], k: "Probe", t: "Methylenblau" },
+      { st: 5, id: "meas", grp: "geraet", at: [SX + 26, SY, 24], k: "Messstrahl", t: "quer zum Licht · 90°" },
+      { st: 5, id: "D15", grp: "probe", at: [SX + 11, SY + 6, 53], k: "Schwimmende Kappe", t: "sitzt immer dicht", desk: true },
+      { st: 6, id: "K03", grp: "probe", at: [SX - 5, SY, 36], k: "bestrahlt", t: "bleicht aus" },
+      { st: 6, id: "K05", grp: "zwilling", at: [SX - 5, TY, 26], k: "Zwillingsküvette", t: "bleibt blau" },
+      { st: 6, id: "K06", grp: "zwilling", at: [SX - 2, TY, 80], k: "Fühler", t: "misst ±0,2 °C", desk: true },
+      { st: 7, id: "K12", grp: "modul", at: [SX, SY, 162], k: "Lichtkopf", t: LEDS[0].txt, led: true },
+      { st: 7, id: "K03", grp: "probe", at: [SX - 5, SY, 28], k: "Probe", t: "Methylenblau" },
+      { st: 7, id: "K05", grp: "zwilling", at: [SX - 5, TY, 24], k: "Kontrolle", t: "Zwillingsprobe" },
+      { st: 7, id: "E04", grp: "elek", at: [-39, -112, 10], k: "Elektronik", t: "sitzt außerhalb", desk: true },
     ];
     const NS = "http://www.w3.org/2000/svg";
     LABELS.forEach((L) => {
@@ -524,30 +545,158 @@
       const s = section.getBoundingClientRect();
       const u = ui.getBoundingClientRect();
       uiBox = { left: u.left - s.left, right: u.right - s.left, top: u.top - s.top, bottom: u.bottom - s.top };
+      const R = freeRect(); // Hinweis „Ziehen zum Drehen“ mitten in die freie Fläche
+      hint.style.left = (R.x0 + R.x1) / 2 + "px"; hint.style.top = R.y0 + (R.y1 - R.y0) * 0.5 + "px";
     }
-    function applyView(fov) {
-      const aspect = W / H;
-      const topFree = headerH() + 52; // Kopfzeile + Kapitel/Automatisch-Leiste
-      if (aspect < 1.2) {
-        // Hochformat: Bildwinkel so, dass die Box in der Breite passt; Mitte der freien Fläche über dem Textfeld
-        const freeH = Math.max(160, uiBox.top - topFree);
-        const hf = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * 1.6 * 0.78);
-        const vf = 2 * Math.atan(Math.tan(hf / 2) / aspect);
-        const need = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (H / freeH) * 0.95);
-        camera.fov = (Math.max(vf, Math.min(need, 1.9)) * 180) / Math.PI;
-        const yFree = topFree + freeH / 2;
-        camera.setViewOffset(W, H, 0, H / 2 - yFree, W, H);
-      } else {
-        // Querformat: Textfeld links (Desktop, iPad quer, iPhone quer) → Modell mittig in der Fläche rechts davon
-        const side = uiBox.right < W * 0.66; // Textfeld nimmt nicht die ganze Breite ein → es steht links
-        const freeW = side ? W - uiBox.right : W;
-        const frac = freeW / W;
-        camera.fov = side && frac < 0.62 ? Math.min(fov * (0.62 / frac), fov * 1.5) : fov;
-        const xFree = side ? (uiBox.right + W) / 2 : W / 2;
-        const yFree = side ? (topFree + H) / 2 - (W >= 1000 ? 4 : 0) : (topFree + uiBox.top) / 2;
-        camera.setViewOffset(W, H, W / 2 - xFree, H / 2 - yFree, W, H);
+    // Freie Fläche für Modell und Beschriftungen: neben dem Textfeld (quer) oder darüber (hochkant)
+    const isSide = () => uiBox.right < W * 0.66;
+    function freeRect() {
+      const y0 = headerH() + (W >= 1000 ? 66 : 56), rand = W < 700 ? 10 : 20;
+      if (isSide()) return { x0: uiBox.right + rand, x1: W - rand, y0, y1: H - rand };
+      return { x0: rand, x1: W - rand, y0, y1: Math.max(y0 + 120, uiBox.top - 12) };
+    }
+    // Ausdehnung der wichtigen Teile einer Station, gesehen von ihrer Kamera (Tangens-Einheiten: Mitte x, y, halbe Breite, halbe Höhe)
+    function messeFokus(i) {
+      const Z = ST[i], F = FOKUS[i], ex = Z.v.explode;
+      const ca = Math.cos(Z.az), sa = Math.sin(Z.az), ce = Math.cos(Z.el), se = Math.sin(Z.el);
+      const b = [1e9, 1e9, -1e9, -1e9];
+      const pt = (x, y, z) => {
+        const dx = x - Z.q[0], dy = y - Z.q[1], dz = z - Z.q[2];
+        const tiefe = Z.r - (dx * ce * ca + dy * ce * sa + dz * se);
+        const u = (-dx * sa + dy * ca) / tiefe, v = (-dx * se * ca - dy * se * sa + dz * ce) / tiefe;
+        b[0] = Math.min(b[0], u); b[1] = Math.min(b[1], v); b[2] = Math.max(b[2], u); b[3] = Math.max(b[3], v);
+      };
+      const quader = (lo, hi, o) => { for (let k = 0; k < 8; k++) pt((k & 1 ? hi[0] : lo[0]) + o[0], (k & 2 ? hi[1] : lo[1]) + o[1], (k & 4 ? hi[2] : lo[2]) + o[2]); };
+      if (F.b) quader(F.b[0], F.b[1], [0, 0, 0]);
+      objs.forEach((o) => {
+        if (!(F.alles ? o.grp !== "kopfkabel" : F.g && F.g.includes(o.grp))) return;
+        if (cables.some((c) => c.obj === o.obj) && ex > 0.5) return;
+        const g = o.obj.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const B = g.boundingBox, off = offsetFor(o.id, o.grp, Z, ex), p = o.base;
+        quader([B.min.x + p.x, B.min.y + p.y, B.min.z + p.z], [B.max.x + p.x, B.max.y + p.y, B.max.z + p.z], off);
+      });
+      Z.b = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2];
+    }
+    let brenn = 1000; // Brennweite in Pixeln
+    function applyView(b) {
+      const R = freeRect(), w = R.x1 - R.x0, h = R.y1 - R.y0;
+      // Neben dem Modell bleibt etwas Luft für die Beschriftungen; auf kleinen Flächen bekommt das Modell Vorrang
+      const luftX = w > 760 ? 0.8 : w > 480 ? 0.88 : 0.94;
+      brenn = Math.min((w * luftX) / (2 * b[2]), (h * 0.95) / (2 * b[3]));
+      const px = (R.x0 + R.x1) / 2 - b[0] * brenn, py = (R.y0 + R.y1) / 2 + b[1] * brenn;
+      camera.fov = (2 * Math.atan(H / 2 / brenn) * 180) / Math.PI;
+      camera.setViewOffset(W, H, W / 2 - px, H / 2 - py, W, H); // ruft updateProjectionMatrix auf
+    }
+
+    // ── Beschriftungen verteilen ──
+    // Jedes Schild steht fest an einem ruhigen Platz, nur die Linie folgt dem Bauteil. Gesucht wird der Platz, der möglichst
+    // wenig vom Modell verdeckt, kein anderes Schild und keinen Punkt berührt und bei dem sich keine Linien kreuzen.
+    const PROBEN = []; // Punkte auf den Oberflächen aller Teile: damit weiß die Suche, wo Modell zu sehen ist
+    function sammleProben() {
+      const a = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), n = new THREE.Vector3();
+      objs.forEach((o, oi) => {
+        const pos = o.obj.geometry.attributes.position, idx = o.obj.geometry.index;
+        const tri = (idx ? idx.count : pos.count) / 3, at = (k) => (idx ? idx.getX(k) : k);
+        let rest = 0;
+        for (let k = 0; k < tri; k++) {
+          a.fromBufferAttribute(pos, at(k * 3)); c.fromBufferAttribute(pos, at(k * 3 + 1)); d.fromBufferAttribute(pos, at(k * 3 + 2));
+          rest += n.subVectors(c, a).cross(d.clone().sub(a)).length() / 2 / 220;
+          for (let m = 0; rest >= 1 && m < 160; m++, rest--) {
+            let u = hash(oi * 97 + k * 3 + m * 17), v = hash(oi * 31 + k * 7 + m * 29 + 5);
+            if (u + v > 1) { u = 1 - u; v = 1 - v; }
+            PROBEN.push(oi, a.x + (c.x - a.x) * u + (d.x - a.x) * v, a.y + (c.y - a.y) * u + (d.y - a.y) * v, a.z + (c.z - a.z) * u + (d.z - a.z) * v);
+          }
+        }
+      });
+    }
+    const ZELLE = 14;
+    let raster = null, rw = 0, rh = 0;
+    function baueRaster() {
+      rw = Math.ceil(W / ZELLE) + 1; rh = Math.ceil(H / ZELLE) + 1;
+      raster = new Uint8Array(rw * rh);
+      for (let k = 0; k < PROBEN.length; k += 4) {
+        const o = objs[PROBEN[k]];
+        if (!o.obj.visible) continue;
+        const p = o.obj.position, y = PROBEN[k + 2] + p.y, x = PROBEN[k + 1] + p.x;
+        if (y > S.v.cut || x < -S.v.side) continue; // weggeschnitten
+        V.set(x, y, PROBEN[k + 3] + p.z).project(camera);
+        const cx = (((V.x + 1) / 2) * W / ZELLE) | 0, cy = (((1 - V.y) / 2) * H / ZELLE) | 0;
+        if (cx >= 0 && cy >= 0 && cx < rw && cy < rh) raster[cy * rw + cx] = 1;
       }
-      camera.updateProjectionMatrix();
+    }
+    const nah = (x, y, L, P) => [Math.max(P[0], Math.min(P[0] + L.lw, x)), Math.max(P[1], Math.min(P[1] + L.lh, y))];
+    const seite = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    const kreuzt = (a, b, c, d) => seite(a[0], a[1], b[0], b[1], c[0], c[1]) * seite(a[0], a[1], b[0], b[1], d[0], d[1]) < 0 && seite(c[0], c[1], d[0], d[1], a[0], a[1]) * seite(c[0], c[1], d[0], d[1], b[0], b[1]) < 0;
+    // Läuft die Strecke a–b durch das Rechteck?
+    function trifft(a, b, x0, y0, x1, y1) {
+      let t0 = 0, t1 = 1;
+      const d = [b[0] - a[0], b[1] - a[1]];
+      for (const [p, q] of [[-d[0], a[0] - x0], [d[0], x1 - a[0]], [-d[1], a[1] - y0], [d[1], y1 - a[1]]]) {
+        if (p === 0) { if (q < 0) return false; continue; }
+        const t = q / p;
+        if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+        if (t0 > t1) return false;
+      }
+      return true;
+    }
+    function kosten(L, P, alle, R) {
+      const x0 = P[0], y0 = P[1], x1 = x0 + L.lw, y1 = y0 + L.lh, A = [L.x, L.y], E = nah(L.x, L.y, L, P);
+      let k = 0;
+      if (x0 < R.x0 - 1 || y0 < R.y0 - 1 || x1 > R.x1 + 1 || y1 > R.y1 + 1) k += 4000;
+      // verdecktes Modell
+      let n = 0, z = 0;
+      for (let cy = (y0 / ZELLE) | 0; cy <= ((y1 / ZELLE) | 0); cy++) for (let cx = (x0 / ZELLE) | 0; cx <= ((x1 / ZELLE) | 0); cx++) { z++; if (cx >= 0 && cy >= 0 && cx < rw && cy < rh) n += raster[cy * rw + cx]; }
+      k += (n / z) * 260;
+      const len = Math.hypot(E[0] - L.x, E[1] - L.y);
+      k += len * 0.55 + (len < 30 ? (30 - len) * 14 : 0);
+      for (const M of alle) {
+        if (M === L) continue;
+        if (M.x > x0 - 12 && M.x < x1 + 12 && M.y > y0 - 12 && M.y < y1 + 12) k += 900;
+        if (!M.P) continue;
+        const mx0 = M.P[0], my0 = M.P[1], mx1 = mx0 + M.lw, my1 = my0 + M.lh, ME = nah(M.x, M.y, M, M.P);
+        if (x0 < mx1 + 10 && x1 > mx0 - 10 && y0 < my1 + 10 && y1 > my0 - 10) k += 3000;
+        if (kreuzt(A, E, [M.x, M.y], ME)) k += 420;
+        if (trifft(A, E, mx0 - 4, my0 - 4, mx1 + 4, my1 + 4)) k += 700;
+        if (trifft([M.x, M.y], ME, x0 - 4, y0 - 4, x1 + 4, y1 + 4)) k += 700;
+      }
+      return k;
+    }
+    let platzT = 0, platzKey = "";
+    function verteile(vis, now) {
+      const R = freeRect(), key = target + "|" + W + "|" + H + "|" + Math.round(R.x0 / 6) + "|" + Math.round(R.y1 / 6) + "|" + vis.length;
+      const neu = key !== platzKey;
+      if (!neu && (now - platzT < 450 || !vis.some((L) => Math.hypot(L.x - L.px, L.y - L.py) > 14))) return;
+      const frisch = vis.some((L) => !L.P);
+      platzKey = key; platzT = now;
+      baueRaster();
+      vis.forEach((L) => { L.px = L.x; L.py = L.y; });
+      const summe = () => vis.reduce((k, L) => k + kosten(L, L.P, vis, R), 0);
+      const alt = vis.map((L) => L.P), altK = frisch ? Infinity : summe();
+      let best = null, bestK = Infinity;
+      const nx = 13, ny = 13;
+      for (let start = 0; start < 3; start++) {
+        const folge = vis.slice().sort((a, b) => (start === 0 ? a.y - b.y : start === 1 ? b.y - a.y : a.x - b.x));
+        vis.forEach((L) => (L.P = null));
+        for (let runde = 0; runde < 4; runde++) {
+          let anders = false;
+          folge.forEach((L) => {
+            let bp = L.P, bk = bp ? kosten(L, bp, vis, R) - 0.5 : Infinity;
+            for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+              const P = [R.x0 + (Math.max(0, R.x1 - R.x0 - L.lw) * i) / (nx - 1), R.y0 + (Math.max(0, R.y1 - R.y0 - L.lh) * j) / (ny - 1)];
+              const k = kosten(L, P, vis, R);
+              if (k < bk) { bk = k; bp = P; anders = true; }
+            }
+            L.P = bp;
+          });
+          if (!anders) break;
+        }
+        const k = summe();
+        if (k < bestK) { bestK = k; best = vis.map((L) => L.P); }
+      }
+      // Nur umstellen, wenn es sich deutlich lohnt, sonst bleiben die Schilder ruhig stehen
+      const nimm = neu || bestK < altK * 0.72 - 40 ? best : alt;
+      vis.forEach((L, i) => (L.P = nimm[i]));
     }
 
     // ── Zustand ──
@@ -655,7 +804,7 @@
       const topNow = u0.top - s0.top;
       uiTopS = uiTopS == null || !isFinite(uiTopS) ? topNow : uiTopS + (topNow - uiTopS) * ease(5);
       uiBox.top = uiTopS; uiBox.right = u0.right - s0.left;
-      applyView(S.fov);
+      applyView(S.b);
       camera.lookAt(S.q[0], S.q[1], S.q[2]);
       camera.updateMatrixWorld();
       cutPlane.constant = S.v.cut;
@@ -757,6 +906,7 @@
       sparkGeo.attributes.position.needsUpdate = true;
       sparkGeo.attributes.color.needsUpdate = true;
       sparkMat.color.copy(C).lerp(WHITE, 0.45);
+      sparkMat.size = Math.max(1.5, (2.4 * brenn) / (1.866 * H)); // Funken wachsen mit dem Modell
       sparkMat.opacity = 0.95 * beam * shown;
 
       renderer.render(scene, camera);
@@ -767,19 +917,16 @@
       }
 
       // Beschriftungen: erscheinen nach der Ankunft, verschwinden beim Wechsel
-      const mobile = W < 700;
-      const kx = mobile ? 0.55 : 1, ky = mobile ? 0.6 : 1;
-      const top = headerH() + 60;
-      const sidePanel = uiBox.right < W * 0.66 && W / H >= 1.2;
-      const bottomLimit = (sidePanel ? H : uiBox.top) - 16;
-      // 1. Position jeder sichtbaren Beschriftung berechnen
+      const R = freeRect();
+      const eng = (R.x1 - R.x0) * (R.y1 - R.y0) < 190000 || R.x1 - R.x0 < 420; // wenig Platz: nur die wichtigsten Schilder
       const vis = [];
       LABELS.forEach((L) => {
-        const wantA = station === L.st && !(mobile && L.desk) ? clamp01((st - 0.15) * 2.5) : 0;
+        const wantA = station === L.st && !(eng && L.desk) ? clamp01((st - 0.15) * 2.5) : 0;
         L.a += (wantA - L.a) * ease(wantA > L.a ? 10 : 14);
         if (L.a < 0.01) {
-          if (L.vis) { L.el.style.opacity = "0"; L.line.setAttribute("opacity", "0"); L.dot.setAttribute("opacity", "0"); L.vis = false; L.sy = null; }
-          return;
+          if (L.vis) { L.el.style.opacity = "0"; L.line.setAttribute("opacity", "0"); L.dot.setAttribute("opacity", "0"); L.vis = false; }
+          if (wantA === 0) { L.P = null; L.sx = null; }
+          if (station !== L.st || wantA === 0) return;
         }
         L.vis = true;
         const off = L.id === "meas" ? [0, 0, 0] : offsetFor(L.id, L.grp, S, ex);
@@ -788,39 +935,22 @@
         L.y = ((1 - V.y) / 2) * H;
         L.lw = L.el.offsetWidth || 120;
         L.lh = L.el.offsetHeight || 40;
-        let lx = L.x + L.dx * kx;
-        if (L.dx < 0) lx = Math.max(lx, L.lw + 8); else lx = Math.min(lx, W - L.lw - 8);
-        if (sidePanel && L.dx < 0) lx = Math.max(lx, uiBox.right + L.lw + 16);
-        L.lx = lx;
-        L.ly = Math.min(Math.max(L.y + L.dy * ky, top + L.lh / 2), bottomLimit - L.lh / 2);
         vis.push(L);
       });
-      // 2. Überlappende Beschriftungen auseinanderschieben (oben/unten), innerhalb der freien Fläche
-      const box = (L) => { const x0 = L.dx < 0 ? L.lx - L.lw : L.lx; return [x0 - 4, x0 + L.lw + 4]; };
-      for (let it = 0; it < 4; it++) {
-        vis.sort((a, b) => a.ly - b.ly);
-        for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
-          const A = vis[i], B = vis[j], ba = box(A), bb = box(B);
-          if (ba[1] < bb[0] || bb[1] < ba[0]) continue;
-          const need = (A.lh + B.lh) / 2 + 8 - (B.ly - A.ly);
-          if (need <= 0) continue;
-          A.ly -= need / 2; B.ly += need / 2;
-          const minA = top + A.lh / 2, maxB = bottomLimit - B.lh / 2;
-          if (A.ly < minA) { B.ly += minA - A.ly; A.ly = minA; }
-          if (B.ly > maxB) { A.ly -= B.ly - maxB; B.ly = maxB; }
-        }
-      }
-      // 3. Zeichnen (weich nachgeführt, damit beim Ausweichen nichts springt)
+      if (station >= 0 && vis.length) verteile(vis.filter((L) => L.st === station), now);
       vis.forEach((L) => {
-        L.sy = L.sy == null ? L.ly : L.sy + (L.ly - L.sy) * ease(12);
-        const lx = L.lx, ly = L.sy, x = L.x, y = L.y;
-        L.line.setAttribute("x1", x.toFixed(1)); L.line.setAttribute("y1", y.toFixed(1));
-        L.line.setAttribute("x2", lx.toFixed(1)); L.line.setAttribute("y2", ly.toFixed(1));
-        L.line.setAttribute("opacity", L.a.toFixed(3));
-        L.dot.setAttribute("cx", x.toFixed(1)); L.dot.setAttribute("cy", y.toFixed(1));
-        L.dot.setAttribute("opacity", L.a.toFixed(3));
-        L.el.style.transform = "translate(" + lx.toFixed(1) + "px," + ly.toFixed(1) + "px) translate(" + (L.dx < 0 ? "-100%" : "0") + ",-50%)";
-        L.el.style.opacity = L.a.toFixed(3);
+        if (!L.P) return;
+        if (L.sx == null) { L.sx = L.P[0]; L.sy = L.P[1]; }
+        L.sx += (L.P[0] - L.sx) * ease(7); L.sy += (L.P[1] - L.sy) * ease(7);
+        const e = nah(L.x, L.y, L, [L.sx, L.sy]);
+        const a = L.a.toFixed(3);
+        L.line.setAttribute("x1", L.x.toFixed(1)); L.line.setAttribute("y1", L.y.toFixed(1));
+        L.line.setAttribute("x2", e[0].toFixed(1)); L.line.setAttribute("y2", e[1].toFixed(1));
+        L.line.setAttribute("opacity", a);
+        L.dot.setAttribute("cx", L.x.toFixed(1)); L.dot.setAttribute("cy", L.y.toFixed(1));
+        L.dot.setAttribute("opacity", a);
+        L.el.style.transform = "translate(" + L.sx.toFixed(1) + "px," + L.sy.toFixed(1) + "px)";
+        L.el.style.opacity = a;
       });
     }
 
@@ -841,6 +971,9 @@
     else window.addEventListener("resize", () => { resize(); kick(); });
     window.addEventListener("orientationchange", () => setTimeout(() => { W = 0; resize(); kick(); }, 250));
 
+    ST.forEach((_, i) => messeFokus(i));
+    S.b = ST[target].b.slice();
+    sammleProben();
     resize();
     frame(performance.now());
     section.classList.add("is-gl");
