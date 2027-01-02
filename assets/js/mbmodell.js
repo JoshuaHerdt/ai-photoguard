@@ -1,4 +1,4 @@
-/* AI-Photoguard – liest die gepackten Messbox-Modelle (assets/data/…, erzeugt von _werkzeuge/messbox3d/packen.py)
+/* Photoguard – liest die gepackten Messbox-Modelle (assets/data/…, erzeugt von _werkzeuge/messbox3d/packen.py)
    und baut daraus three.js-Netze. Benutzt von messbox.js (aktuelle Box) und versionen.js (alte Versionen). */
 (function () {
   "use strict";

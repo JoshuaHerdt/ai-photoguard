@@ -1,4 +1,4 @@
-/* AI-Photoguard – Vorhersage zum Ausprobieren (v4).
+/* Photoguard – Vorhersage zum Ausprobieren (v4).
    Regler für die fünfte Wellenlänge λ₅. Live gerechnet und als Formel gezeigt:
    Photonenenergie E = h·c/λ, Absorbanz A = ε·c·d (ε aus Literaturdaten, assets/data/methylenblau.js),
    geschluckter Anteil 1 − 10^(−A), Photonen bei gleicher Leistung ∝ λ und daraus – als Hypothese, nicht als

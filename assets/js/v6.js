@@ -1,4 +1,4 @@
-/* AI-Photoguard – Webseite v6 */
+/* Photoguard – Webseite v6 */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };

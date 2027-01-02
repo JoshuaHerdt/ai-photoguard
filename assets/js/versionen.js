@@ -1,4 +1,4 @@
-/* AI-Photoguard – „Vergangene Versionen“: jede Messbox lässt sich drehen und auseinanderziehen.
+/* Photoguard – „Vergangene Versionen“: jede Messbox lässt sich drehen und auseinanderziehen.
    three.js und das jeweilige Modell werden erst beim Antippen geladen; es läuft immer nur eine Ansicht. */
 (function () {
   "use strict";

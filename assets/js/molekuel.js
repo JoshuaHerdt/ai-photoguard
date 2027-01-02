@@ -1,4 +1,4 @@
-/* AI-Photoguard – Methylenblau in 3D (three.js r128, lokal), v4.
+/* Photoguard – Methylenblau in 3D (three.js r128, lokal), v4.
    Kugel-Stab-Modell aus den PubChem-Koordinaten (assets/data/methylenblau.js): Kohlenstoff grau, Wasserstoff weiß,
    Stickstoff blau, Schwefel gelb; Doppelbindungen als Doppelstab. Dreht sich langsam, lässt sich ziehen.
    Kleine Animation: Alle paar Sekunden trifft ein rotes Lichtteilchen (660 nm) das Molekül – es leuchtet kurz auf

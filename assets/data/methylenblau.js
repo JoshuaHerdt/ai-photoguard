@@ -1,4 +1,4 @@
-/* AI-Photoguard – Daten für Molekül und Spektrum (v4).
+/* Photoguard – Daten für Molekül und Spektrum (v4).
    MOLEKUEL: Methylthioninium-Kation (Methylenblau ohne Chlorid), C16H18N3S+, 3D-Konformer aus PubChem CID 4139
    (pubchem.ncbi.nlm.nih.gov/compound/4139), Koordinaten in Ångström, um den Schwerpunkt der schweren Atome verschoben.
    Bindungen: [Atom a, Atom b, Ordnung] – Doppelbindungen der Kekulé-Formel aus derselben Quelle.

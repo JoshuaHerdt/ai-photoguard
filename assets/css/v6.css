@@ -1,4 +1,4 @@
-/* AI-Photoguard – Webseite v6
+/* Photoguard – Webseite v6
    Echte Bilder statt Grafik, wenig Text, Mitmach-Stellen.
    Farben aus dem Versuch selbst: Nacht, Papier, LED-Rot (660 nm), Methylenblau, Proflavin-Gelb. */
 
@@ -56,7 +56,7 @@ body.menue-offen .kopf__knopf i::after { top: 4px; transform: rotate(-45deg); }
 
 /* Wortmarke: groß im Bild, wandert beim Scrollen in die Kopfzeile */
 .marke { position: fixed; left: 0; top: 0; z-index: 31; transform-origin: 0 0; will-change: transform; text-decoration: none;
-  font-weight: 650; letter-spacing: -.045em; line-height: .9; font-size: clamp(52px, 12.5vw, 210px); white-space: nowrap; color: var(--weiss);
+  font-weight: 650; letter-spacing: -.045em; line-height: .9; font-size: clamp(52px, min(15.4vw, 34vh), 258px); white-space: nowrap; color: var(--weiss);
   transition: color .4s; }
 .marke span { color: var(--rot); }
 body[data-kopf="hell"] .marke.klein { color: var(--tinte); }
@@ -111,7 +111,7 @@ html:has(body.menue-offen) { overflow: hidden; }
   background: rgba(7, 8, 11, .6); color: #e7e9ee; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); max-width: calc(100% - 24px); }
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
-.hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: var(--nacht); }
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 320px; overflow: hidden; background: var(--nacht); }
 .hero video, .hero img.standbild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 60%; }
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(7,8,11,.5) 0%, rgba(7,8,11,0) 22%, rgba(7,8,11,0) 48%, rgba(7,8,11,.85) 90%, var(--nacht) 100%); }

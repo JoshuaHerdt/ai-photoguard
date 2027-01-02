@@ -1,4 +1,4 @@
-/* AI-Photoguard – die Messbox als 3D-Rundgang (three.js r128, lokal unter assets/vendor), v4.
+/* Photoguard – die Messbox als 3D-Rundgang (three.js r128, lokal unter assets/vendor), v4.
    8 Stationen von außen nach innen. Weiter/Zurück, Striche, Pfeiltasten oder automatischer Rundgang;
    Ziehen dreht das Modell. Kein Scroll-Pinning – die Seite scrollt ganz normal (wichtig für Safari/iOS).
    v4: Nachtstudio statt hellem Studio; Station 5: Lichtfarbe selbst wählen; Station 6: Lichttakt in Echtzeit

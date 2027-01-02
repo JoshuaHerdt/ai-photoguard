@@ -1,4 +1,4 @@
-/* AI-Photoguard v5 – gemeinsame Seitenlogik (alle Seiten).
+/* Photoguard v5 – gemeinsame Seitenlogik (alle Seiten).
    Grundfunktionen laufen ohne Bibliotheken (Kopfzeile, Menü, Einblenden, Zähler, Videos, Film, Fachwörter,
    Prinzip-Schema, Lichttakt, Diagramm 2025). Die Scroll-Effekte im Stil von reverion.com (weiches Scrollen,
    Hero schrumpft, Wörter füllen sich, Karten stapeln sich, waagrechte Galerie) nutzen GSAP + ScrollTrigger

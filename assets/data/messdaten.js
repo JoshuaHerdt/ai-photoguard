@@ -1,4 +1,4 @@
-/* AI-Photoguard – ECHTE MESSERGEBNISSE (hier eintragen, sobald gemessen)
+/* Photoguard – ECHTE MESSERGEBNISSE (hier eintragen, sobald gemessen)
    ------------------------------------------------------------------------------------------------
    Solange "punkte" leer ist, zeigt der Regler in Kapitel 3 nur die Erwartung (Schema).
    Sobald hier Werte stehen, erscheinen automatisch:
